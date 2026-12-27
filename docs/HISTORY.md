@@ -150,3 +150,14 @@ The owner asked to keep improving what helps to watch and predict the market.
 - It showed a weakness of our own page: the trend picks held BPL and FPRM, and FPRM had hit its limit on 15 of the last 20 days. The 8 strongest shares lost 9.1% in the next month on average, all busy shares 2.5%, the strongest without the dangerous ones 1.7%.
 - One year of prices is little (about 5 real months for the last test), so the mark may only stop a buy. It checks itself every week from now on.
 - Also: Nasdaq and Dawn refuse this server, so four Pakistani and three world news feeds are left; the page build now refuses to write a page whose script cannot run.
+
+## 15. Candles on four time lengths, 27 Dec (Claude Code)
+The owner asked for candle and chart patterns on every digital asset, views for different time lengths, and proper categories.
+- Tested first: 34 candle patterns and the 26 chart shapes, on candles of 1 hour, 4 hours, a day and a week. Gold through the gold token 2020-26 (39,141 hours), coins 2017-26 (372,311 hours of 5 coins, 131,664 four-hour candles of 7, 129,618 days of 53). The older 60% chose, the newest 40% had to agree.
+- **Nothing earned more than the costs.** Not one pattern on one time length.
+- The direction can be seen a little, in coins, for hours: 16 results on 1 hour and 4 on 4 hours passed. Almost all work the **other way round** than the books say: after three strong red candles the next hour went up 60 of 100 times (58 in the last 18 months), after "quiet, then up" it went down 56. Only "dip in a rising trend" works as said. For days one passed, for weeks none, for gold none.
+- All signs together (a small model, always tested on years it had not seen): coins 1 hour right 53.3 of 100, 52.3 in the last two years; 4 hours 53.4 and 51.7; a day 50.1 lately, so no view; gold 1 hour 52.5 and 51.5, so almost never a view. The effect gets weaker every year.
+- Built: `gold-candle.php`. Gold and coins from Kraken (at most 3 requests a minute), silver from our own minute prices (it needs time to fill), halal shares by day and week as soon as their opening prices are here. Every view is sealed before the candle and marked after it, with what it would have earned. The more the live record agrees or disagrees, the more or less the reader believes itself.
+- On the page: the Chart tab with candles and four time lengths, in groups (candles, shapes, trend and speed, floor and ceiling); "Every time length at a glance" for all markets; the same time length under each trade type; "Candles explained" with a drawing and the honest result of each; candle questions in Ask; a line in "What works, and what does not".
+- It never says buy or sell and never rings the phone. Coins stay "watch only".
+- Rising candles are hollow and falling ones filled, because red and green look the same to some eyes.

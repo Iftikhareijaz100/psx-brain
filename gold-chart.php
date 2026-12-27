@@ -99,13 +99,13 @@ function p_test($all, $cost, $only = null) {
 function p_pass($sgn, $n, $N, $avg, $e, $t, $hf, $cost) { return $n >= 30 && $N >= 10 && $t >= 3.5 && $hf[0] > 0 && $hf[1] > 0 && ($sgn > 0 ? $avg > $cost && $e > $cost/2 : $e > $cost/2); }
 
 /* ---------- a longer memory: the free price plan only gives one year, so what was read once is kept for up to ten years ----------
-   one file for each share: day, price, pieces, highest and lowest of the day (all corrected for dividends and splits) */
+   one file for each share: day, price, pieces, highest, lowest and opening price of the day (all corrected for dividends and splits) */
 function p_keep($dir, $s, $j) {
   if (!preg_match('/^[A-Z0-9]{2,10}$/', $s)) return 0; if (!is_dir("$dir/shl")) @mkdir("$dir/shl", 0700); $f = "$dir/shl/$s.json"; $new = [];
-  foreach ((array)$j as $b) { $d = is_array($b) ? g_day($b['date'] ?? '') : ''; $c = $b['close'] ?? 0; if (!$d || !is_numeric($c) || $c <= 0) continue; $a = $b['adjusted_close'] ?? $c; $k = is_numeric($a) && $a > 0 ? $a/$c : 1; $h = is_numeric($b['high'] ?? null) && $b['high'] >= $c ? $b['high'] : $c; $l = is_numeric($b['low'] ?? null) && $b['low'] > 0 && $b['low'] <= $c ? $b['low'] : $c; $new[$d] = [$d, round($c*$k, 4), (float)($b['volume'] ?? 0), round($h*$k, 4), round($l*$k, 4)]; }
+  foreach ((array)$j as $b) { $d = is_array($b) ? g_day($b['date'] ?? '') : ''; $c = $b['close'] ?? 0; if (!$d || !is_numeric($c) || $c <= 0) continue; $a = $b['adjusted_close'] ?? $c; $k = is_numeric($a) && $a > 0 ? $a/$c : 1; $h = is_numeric($b['high'] ?? null) && $b['high'] >= $c ? $b['high'] : $c; $l = is_numeric($b['low'] ?? null) && $b['low'] > 0 && $b['low'] <= $c ? $b['low'] : $c; $new[$d] = [$d, round($c*$k, 4), (float)($b['volume'] ?? 0), round($h*$k, 4), round($l*$k, 4)]; $o = $b['open'] ?? 0; if (is_numeric($o) && $o >= $l && $o <= $h && $h > $l && is_numeric($b['high'] ?? null)) $new[$d][5] = round($o*$k, 4); }
   if (!$new) return 0; ksort($new); $old = array_column(g_load($f) ?: g_load("$dir/sh/$s.json"), null, 0); $q = [];
   foreach ($new as $d=>$x) if (isset($old[$d]) && $old[$d][1] > 0) $q[] = $x[1]/$old[$d][1]; $first = array_key_first($new);
-  if ($q) { sort($q); $k = $q[intdiv(count($q), 2)]; if ($k > 0 && abs($k-1) > 1e-5) foreach ($old as $d=>$x) if ($d < $first) foreach ([1, 3, 4] as $i) if (isset($x[$i])) $old[$d][$i] = round($x[$i]*$k, 4); }      // a new dividend or split changes the older prices too
+  if ($q) { sort($q); $k = $q[intdiv(count($q), 2)]; if ($k > 0 && abs($k-1) > 1e-5) foreach ($old as $d=>$x) if ($d < $first) foreach ([1, 3, 4, 5] as $i) if (isset($x[$i])) $old[$d][$i] = round($x[$i]*$k, 4); }      // a new dividend or split changes the older prices too
   elseif ($old && max(array_keys($old)) < $first) { $l = $old[max(array_keys($old))][1]; if (abs(log($new[$first][1]/$l)) > .4) $old = []; }      // no common day and a big step: better a short memory than a wrong one
   foreach ($new as $d=>$x) $old[$d] = $x; ksort($old); g_save($f, array_slice(array_values($old), -2600)); return count($old);
 }

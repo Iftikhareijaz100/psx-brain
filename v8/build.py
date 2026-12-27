@@ -1,4 +1,4 @@
-import re,hashlib,json
+import re,hashlib,json,os
 R='/home/claude/site/v8/';css=open(R+'page.css').read();js=''.join(open(R+f).read()+'\n' for f in('core.js','fx.js','home.js','extra.js','ask.js','views.js','mind.js','desk.js','trade.js','local.js','chart.js','co.js','vol.js','risk.js','main.js'));L0=json.load(open(R+'long.json'));js=js.replace('__LONG__',json.dumps(L0,separators=(',',':')))
 h=f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="robots" content="noindex"><title>PSX Brain</title><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><link rel="manifest" href="/app.webmanifest"><meta name="theme-color" content="#ffc72c"><meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,7 +11,7 @@ h=f'''<!DOCTYPE html>
 # a page that cannot run is never written
 import shutil,subprocess,tempfile
 if shutil.which('node'):
-    with tempfile.NamedTemporaryFile('w',suffix='.js',delete=False) as t:t.write(js)
+    with tempfile.NamedTemporaryFile('w',suffix='.js',delete=False) as t:t.write(js+open(R+'candle.js').read())
     c=subprocess.run(['node','--check',t.name],capture_output=True,text=True)
     if c.returncode:raise SystemExit('The page script has a fault, nothing was written:\n'+c.stderr[-300:])
 L=h.split('\n');P=[];c='';lim=47000
@@ -29,4 +29,6 @@ if not P or max(len(p.encode()) for p in P)>60000:
         c+=l+'\n'
     P.append(c)
 for i,p in enumerate(P):open(R+f'app{i+1 if i else ""}.html','w').write(p)
-print(len(h.encode()),[len(p.encode()) for p in P])
+open(R+'app8.html','w').write(open(R+'candle.js').read())      # index.php reads 1 2 3 4 5 8 6 7, so the other files keep their cuts
+print(len(h.encode()),[len(p.encode()) for p in P],'candles',os.path.getsize(R+'app8.html'))
+assert len(P)==7 and P[5].startswith('let TD=')
