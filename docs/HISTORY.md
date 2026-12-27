@@ -132,3 +132,13 @@ The owner chose "Widen evening study": profit, debt and dividends of each compan
 - Facts only. They are not tested on old prices, because old results are not free. So they never change a value, a verdict or a signal.
 - Found while trying it by hand: profit, profit a share and dividends are easy to find; debt often is not. PACRA and VIS rating reports print it. Many sites copy the exchange's notices and must not be used.
 - A rehearsal with the stored instructions and test data went through the whole path. The first real run is on 28 Dec.
+
+## 13. How big the next move will be, 27 Dec (Claude Code)
+The owner asked to keep improving what helps to watch and predict the market.
+- Question asked first: do the predictions beat a simple guess ("the price stays the same, give or take its usual move of the last year")? Tested on coins 2017-26 and gold 2020-26: older years chose, newer years judged.
+- Found: the old ranges treated a Sunday like a Wednesday (right 97 of 100 on Saturdays, 73 on Mondays); one miss changed the next range too much; for a week or a month a slow average is better than a fast one. The middle price never beat "no change".
+- Built: `gold-vol.php`. Next-day ranges, against the simple guess on unseen years: Bitcoin 7.9% better (before 3.4%), Ethereum 6.0% (2.8%), gold 3.6% (2.2%). A week or a month: about the same as the guess, and the page says so.
+- Calm, normal or wild day, said the day before. On unseen days a big move came on 8, 19 and 37 of 100 for Bitcoin, 10, 21 and 29 for Ethereum, 15, 19 and 37 for gold. It never says up or down, makes no signal and rings no phone.
+- Results opens with the live score against the simple guess (a verdict only after 30 results from 10 days) and one list of every method: works, so-so, no proof.
+- The news judge is now tested: every headline marked good or bad is compared with the price 5 trading days later.
+- Repaired: the market story was sometimes thrown away because it said "200-day" or "of 100"; a finished gold day waited until Monday before it counted.

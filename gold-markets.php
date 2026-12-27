@@ -22,9 +22,9 @@ function k_feats($c, $ann = 252) {                               // closes, olde
   $f = ['m1'=>$r[$n-2]/$V,'m5'=>$m($k[0]),'m21'=>$m($k[1]),'m63'=>$m($k[2]),'m126'=>$m($k[3]),'m252'=>$m($k[4]),'z20'=>$sd > 0 ? ($P-$a20)/$sd : 0,'d200'=>($L-log($avg(200)))/($V*10),'rsi'=>($rsi-50)/15,'dd'=>($P/$hi-1)/($V*sqrt($y)),'vr'=>log($v/$vl)];
   return ['f'=>array_map(fn($x)=>max(-4,min(4,$x)), $f),'V'=>$V,'rsi'=>$rsi,'a200'=>$avg(200),'hi'=>$hi,'lo'=>min(array_slice($c,-$y))];
 }
-function k_fc($M, $F, $p, $w = 1.0) {                            // one prediction: middle, likely low and high, chance of a rise
+function k_fc($M, $F, $p, $w = 1.0, $V = null) {                            // one prediction: middle, likely low and high, chance of a rise
   $s = $M['c']; foreach ($M['f'] as $i=>$k) $s += $M['b'][$i]*($F['f'][$k]-$M['mu'][$i])/$M['sd'][$i];
-  $m = $M['c']+$M['mix']*($s-$M['c']); $g = $F['V']*sqrt($M['h']); $n = 0; foreach ($M['res'] as $x) if ($x > -$s) $n++;
+  $m = $M['c']+$M['mix']*($s-$M['c']); $g = ($V ?? $F['V'])*sqrt($M['h']); $n = 0; foreach ($M['res'] as $x) if ($x > -$s) $n++;
   $up = $M['mix']*$n/count($M['res'])+(1-$M['mix'])*$M['base']; $lo = $p*exp(($m+$M['q'][0]*$w)*$g); $hi = $p*exp(($m+$M['q'][1]*$w)*$g);
   return ['mid'=>$p*exp($m*$g),'lo'=>$lo,'hi'=>$hi,'up'=>round($up,3),'dir'=>!$M['dir'] || abs($up-.5) < .03 ? 0 : ($up > .5 ? 1 : -1),'s'=>$s];
 }
@@ -68,7 +68,7 @@ function k_bars($dir, $now, $Q, $get) {                          // returns the 
     foreach (['GOLD'=>'xau','SILVER'=>'xag'] as $s=>$k) { $have = array_column($B[$s] ?? [], 0); $n = 0; for ($i = 8; $i >= 1; $i--) { $x = gmdate('Y-m-d', $now-$i*86400); if (!k_trades($x) || $x >= $d || in_array($x, $have, true) || ($B['cur'][$s][0] ?? '') === $x || $n++ > 4) continue;
       $z = gmdate('Y-m-d', strtotime("$x UTC")+86400); $p = b_json($get, "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@$z/v1/currencies/$k.json")[$k]['usd'] ?? null; $e = k_end($B[$s] ?? [])[1] ?? 0; if (is_numeric($p) && $e && abs($p/$e-1) < .2) { k_put($B, $s, $x, (float)$p); $fix = true; } } } }
   $y = gmdate('Y-m-d', $now-86400); if ((int)gmdate('Gi', $now) >= 4) foreach (['BTC'=>'XBTUSD','ETH'=>'ETHUSD'] as $s=>$k) { if ((k_end($B[$s] ?? [])[0] ?? '') >= $y || ($B['ask'][$s] ?? 0) > $now-600) continue; $B['ask'][$s] = $now;
-    $j = b_json($get, "https://api.kraken.com/0/public/OHLC?pair=$k&interval=1440")['result'] ?? []; $o = []; foreach ($j[COINS[$s]] ?? [] as $x) { $z = gmdate('Y-m-d', $x[0]); if ($z <= $y && $x[4] > 0) $o[] = [$z, k_r((float)$x[4])]; } if (count($o) > 300) { $B[$s] = array_slice($o, -560); $new[$s] = 1; } }
+    $j = b_json($get, "https://api.kraken.com/0/public/OHLC?pair=$k&interval=1440")['result'] ?? []; $o = $hl = []; foreach ($j[COINS[$s]] ?? [] as $x) { $z = gmdate('Y-m-d', $x[0]); if ($z <= $y && $x[4] > 0) { $o[] = [$z, k_r((float)$x[4])]; $hl[] = [$z, k_r((float)$x[2]), k_r((float)$x[3])]; } } if (count($o) > 300) { $B[$s] = array_slice($o, -560); $B['hl'][$s] = array_slice($hl, -400); $new[$s] = 1; } }
   if ($B !== $was) g_save("$dir/bars.json", $B); return [$B, array_keys($new), $fix];
 }
 function k_put(&$B, $s, $d, $p) { $L = array_column($B[$s] ?? [], 1, 0); $L[$d] = k_r((float)$p); ksort($L); $o = []; foreach (array_slice($L, -560, null, true) as $k=>$v) $o[] = [$k,$v]; $B[$s] = $o; }
@@ -76,12 +76,12 @@ function k_put(&$B, $s, $d, $p) { $L = array_column($B[$s] ?? [], 1, 0); $L[$d] 
 /* ---------- predictions: locked before, marked after ---------- */
 function k_lock($dir, $now, $s, $mod, $M, $bars, $p0, $d0, $all, $keys = ['d','w','m','b','s']) {
   $F = k_feats(array_column($bars, 1), $all ? 365 : 252); if (!$F) return 0; $n = 0;
-  g_change("$dir/calls.json", function (&$C) use ($dir,$now,$s,$mod,$M,$F,$p0,$d0,$all,$keys,&$n) {
-    $W = g_load("$dir/score.json"); $have = []; foreach ($C as $c) if ($c['s'] === $s) $have[$c['k']] = 1;
+  g_change("$dir/calls.json", function (&$C) use ($dir,$now,$s,$mod,$M,$F,$bars,$p0,$d0,$all,$keys,&$n) {
+    $W = g_load("$dir/score.json"); $HL = isset(PRED[$s]) ? g_load("$dir/bars.json")['hl'][$s] ?? [] : []; $have = []; foreach ($C as $c) if ($c['s'] === $s) $have[$c['k']] = 1;
     foreach ($keys as $k) { if (isset($have[$k])) continue; $w = $W['w']["$mod-$k"] ?? 1.0; $ev = ''; if ($k === 'd' && function_exists('x_wide')) { [$ev, $f] = x_wide($dir, $mod, $k, $d0, k_due($d0, $M[$k]['h'], $all)); $w *= $f; }
       if ($k === 'b' || $k === 's') { $f = k_ext(k_reach($dir), $mod, 'm', $k, $F['V'], $p0, $w); if (!$f) continue; $f += ['up'=>null,'dir'=>0]; $h = k_reach($dir)['m'][$mod]['m']['h']; }   // the best price to buy and to sell in the coming month
-      else { $f = k_fc($M[$k], $F, $p0, $w); $h = $M[$k]['h']; }
-      $c = ['id'=>"$s-$k-$d0",'s'=>$s,'k'=>$k,'mod'=>$mod,'at'=>g_iso($now),'d0'=>$d0,'h'=>$h,'due'=>k_due($d0, $h, $all),'p0'=>k_r($p0),'mid'=>k_r($f['mid']),'lo'=>k_r($f['lo']),'hi'=>k_r($f['hi']),'up'=>$f['up'],'dir'=>$f['dir'],'w'=>round($w,3)]+($ev ? ['ev'=>$ev] : []);
+      else { $h = $M[$k]['h']; $z = function_exists('v_fit') ? v_fit($mod, $k, $bars, $HL, k_due($d0, $h, $all)) : null; $f = k_fc($M[$k], $F, $p0, $w*($z[1] ?? 1), $z[0] ?? null); }      // the better size of the move, where one was found
+      $c = ['id'=>"$s-$k-$d0",'s'=>$s,'k'=>$k,'mod'=>$mod,'at'=>g_iso($now),'d0'=>$d0,'h'=>$h,'due'=>k_due($d0, $h, $all),'p0'=>k_r($p0),'mid'=>k_r($f['mid']),'lo'=>k_r($f['lo']),'hi'=>k_r($f['hi']),'up'=>$f['up'],'dir'=>$f['dir'],'w'=>round($w,3)]+($ev ? ['ev'=>$ev] : []); if ($k !== 'b' && $k !== 's' && function_exists('v_simple')) { $c['v'] = empty($z) ? 1 : 2; $c['sg'] = v_simple(array_column($bars, 1), $p0, $h, $all ? 365 : 252); }
       $prev = trim((string)@file_get_contents("$dir/chain.head")) ?: '0'; $j = json_encode($c); $c['sum'] = substr(hash('sha256', $prev.$j), 0, 16);   // each seal includes the one before, so an old prediction cannot be changed unnoticed
       file_put_contents("$dir/chain.txt", "$prev|{$c['sum']}|$j\n", FILE_APPEND|LOCK_EX); file_put_contents("$dir/chain.head", $c['sum'], LOCK_EX); $C[] = $c; $n++; }
     return $n > 0; });
@@ -92,8 +92,9 @@ function k_mark($dir, $now, $barsOf) {                           // compares fin
   foreach ($C as $c) { $b = $cache[$c['s']] ??= $barsOf($c['s']); $x = null; $i = 0; $E = []; foreach ($b as $z) if ($z[0] > $c['d0']) { $E[] = $z[1]; if (++$i === $c['h']) { $x = $z; break; } } if (!$x) { $keep[] = $c; continue; }
     $a = $c['k'] === 'b' ? min($E) : ($c['k'] === 's' ? max($E) : $x[1]); $c['end'] = $x[0]; $c['real'] = $a; $c['in'] = $a >= $c['lo'] && $a <= $c['hi']; $c['ok'] = $c['dir'] ? ($a <=> $c['p0']) === $c['dir'] : null; $c['miss'] = round(abs($a/$c['mid']-1),5); $c['none'] = round(abs($a/$c['p0']-1),5); $c['done'] = g_iso($now); $done[] = $c; }
   if (!$done) return 0; $ids = array_column($done, 'id');
-  g_change("$dir/score.json", function (&$W) use ($done) { foreach ($done as $c) { foreach (['all',$c['mod']] as $m) { $z = $W['t'][$m][$c['k']] ?? ['n'=>0,'in'=>0,'dn'=>0,'dok'=>0,'miss'=>0,'none'=>0]; $z['n']++; $z['in'] += (int)$c['in']; if ($c['ok'] !== null) { $z['dn']++; $z['dok'] += (int)$c['ok']; } $z['miss'] = round($z['miss']+$c['miss'],5); $z['none'] = round($z['none']+$c['none'],5); $W['t'][$m][$c['k']] = $z; }
-      if (!empty($c['ev'])) continue; $k = "{$c['mod']}-{$c['k']}"; $g = in_array($c['k'], ['m','b','s'], true) ? .06 : .10; if ($c['mod'] === 'share') $g /= 4; $W['w'][$k] = round(min(2, max(.6, ($W['w'][$k] ?? 1)*exp($g*(($c['in'] ? 0 : 1)-.2)))),4); } });   // learns: wider after a miss, a little tighter after a hit
+  g_change("$dir/score.json", function (&$W) use ($done) { $G = []; foreach ($done as $c) { foreach (['all',$c['mod']] as $m) { $z = $W['t'][$m][$c['k']] ?? ['n'=>0,'in'=>0,'dn'=>0,'dok'=>0,'miss'=>0,'none'=>0]; $z['n']++; $z['in'] += (int)$c['in']; if ($c['ok'] !== null) { $z['dn']++; $z['dok'] += (int)$c['ok']; } $z['miss'] = round($z['miss']+$c['miss'],5); $z['none'] = round($z['none']+$c['none'],5); $W['t'][$m][$c['k']] = $z; }
+      if (!empty($c['ev'])) continue; $k = "{$c['mod']}-{$c['k']}"; if ($c['mod'] === 'share') { $G[$k][] = $c['in'] ? 0 : 1; continue; } $g = in_array($c['k'], ['m','b','s'], true) ? .02 : .03; $W['w'][$k] = round(min(2, max(.6, ($W['w'][$k] ?? 1)*exp($g*(($c['in'] ? 0 : 1)-.2)))),4); }
+    foreach ($G as $k=>$z) $W['w'][$k] = round(min(2, max(.6, ($W['w'][$k] ?? 1)*exp(.05*min(1, count($z)/5)*(array_sum($z)/count($z)-.2)))),4); });   // learns: wider after a miss, a little tighter after a hit. Small steps were better on old prices (research/ranges_check.php). Shares marked together moved together, so they count as one lesson
   if (function_exists('x_elearn')) foreach ($done as $c) if (!empty($c['ev'])) x_elearn($dir, $c['mod'], $c['k'], $c['ev'], $c['in']);   // a miss on a day with planned news corrects the width for such days only
   g_change("$dir/record.json", function (&$R) use ($done) { $have = array_column(array_slice($R, -400), 'id'); foreach ($done as $c) if (!in_array($c['id'], $have, true)) $R[] = $c; $R = array_slice($R, -6000); });
   g_change("$dir/calls.json", function (&$C) use ($ids) { $C = array_values(array_filter($C, fn($c)=>!in_array($c['id'], $ids, true))); });

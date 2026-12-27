@@ -1,5 +1,5 @@
 <?php
-define('GOLD',1); foreach(['gold-lib','gold-feed','gold-shares','gold-news','gold-brain','gold-markets'] as $f) require __DIR__."/$f.php"; function levels($P){return [3560,3310,3060];}
+define('GOLD',1); foreach(['gold-lib','gold-feed','gold-shares','gold-news','gold-brain','gold-markets','gold-vol'] as $f) require __DIR__."/$f.php"; function levels($P){return [3560,3310,3060];}
 $n=0;$bad=0;function ok($w,$c){global $n,$bad;$n++;if(!$c){$bad++;echo "FAIL $w\n";}}
 $M=json_decode(file_get_contents('v3/model.json'),true)['m'];
 foreach(json_decode(file_get_contents('v3/par.json'),true) as $i=>$z){ $F=k_feats($z['c'],$z['ann']); $e=0; foreach($z['f'] as $k=>$v) $e=max($e,abs($F['f'][$k]-$v)); ok("same numbers as the test in Python $i ".round($e,6),$e<2e-3&&abs($F['V']/$z['V']-1)<1e-6); foreach($z['r'] as $k=>[$s,$u]){ $f=k_fc($M[$z['m']][$k],$F,100); ok("forecast $i $k",abs($f['s']-$s)<3e-3&&$f['lo']<$f['mid']&&$f['mid']<$f['hi']&&$f['up']>.2&&$f['up']<.8); } }

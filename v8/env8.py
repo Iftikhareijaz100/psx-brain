@@ -2,7 +2,7 @@ import sys,shutil,subprocess,os,json;sys.path.insert(0,'/home/claude/site/v2');i
 R='/home/claude/site/'
 def up(mode='new',port=8142):
     p,now=e0.up(port);
-    for f in('gold-lib','gold-markets','gold-shares','gold-feed','gold-learn','gold-scout','gold-mind','gold-ai','gold-desk','gold-sbp','gold-trade','gold-local','gold-chart','gold-co'):shutil.copy(R+f+'.php',e0.H)
+    for f in('gold-lib','gold-markets','gold-shares','gold-feed','gold-learn','gold-scout','gold-mind','gold-ai','gold-desk','gold-sbp','gold-trade','gold-local','gold-chart','gold-co','gold-vol'):shutil.copy(R+f+'.php',e0.H)
     for i,f in enumerate(('app.html','app2.html','app3.html','app4.html','app5.html','app6.html','app7.html')):(shutil.copy(R+'v8/'+f,e0.D+f) if os.path.exists(R+'v8/'+f) else None)
     shutil.copy('/home/claude/site/v3/reach.json',e0.D+'reach.json')
     if os.path.exists(R+'v3/chart-long.json'):shutil.copy(R+'v3/chart-long.json',e0.D+'chart-long.json')

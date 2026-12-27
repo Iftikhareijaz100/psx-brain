@@ -171,7 +171,7 @@ if (realpath($argv[0]) === __FILE__) {
   if (!is_dir($dir)) mkdir($dir, 0700, true);
   $one = fopen("$dir/run.lock", 'c'); if (!$one || !flock($one, LOCK_EX|LOCK_NB)) { echo "busy\n"; exit; }   // it runs every minute, never twice at once
   $more = is_file(__DIR__.'/gold-lib.php'); $say = [];
-  if ($more) { define('GOLD', 1); require __DIR__.'/gold-lib.php'; foreach (['gold-feed.php','gold-shares.php','gold-news.php','gold-brain.php','gold-markets.php','gold-learn.php','gold-scout.php','gold-desk.php','gold-trade.php','gold-local.php','gold-chart.php','gold-co.php','gold-mind.php'] as $z) if (is_file(__DIR__."/$z")) require __DIR__."/$z"; }
+  if ($more) { define('GOLD', 1); require __DIR__.'/gold-lib.php'; foreach (['gold-feed.php','gold-shares.php','gold-news.php','gold-brain.php','gold-markets.php','gold-learn.php','gold-scout.php','gold-desk.php','gold-trade.php','gold-local.php','gold-chart.php','gold-co.php','gold-vol.php','gold-mind.php'] as $z) if (is_file(__DIR__."/$z")) require __DIR__."/$z"; }
   $safe = function ($f) use (&$say) { try { $r = $f(); if ($r) $say[] = is_string($r) ? $r : 'told'; } catch (Throwable $e) { $say[] = 'error: '.substr($e->getMessage(), 0, 120).' line '.$e->getLine(); } };
   if ($more && function_exists('b_mend')) $safe(fn()=>b_mend($dir, $now));      // a lost or broken record comes back from the safety copy before anything is read
   if ($more) $safe(fn()=>g_ingest($dir, $now));                  // first the newest study, then the price
@@ -196,6 +196,7 @@ if (realpath($argv[0]) === __FILE__) {
     if (function_exists('x_run')) $safe(fn()=>x_run($dir, $now));
     if (function_exists('r_run')) $safe(fn()=>r_run($dir, $now));
     if (function_exists('p_run')) $safe(fn()=>p_run($dir, $now));
+    if (function_exists('v_run')) $safe(fn()=>v_run($dir, $now));      // how big the next move will be, and the score against a simple guess
     if (function_exists('b_run')) $safe(fn()=>b_run($dir, $now, $S, g_load("$dir/plan.json"), 'b_get', 'send_mail'));
     $safe(function () use ($dir, $now) { $r = g_push($dir, $now); return $r['sent'] ? 'phone told' : ''; });   // one place sends to the phone, and only what matters
     if (function_exists('g_heal')) $safe(fn()=>g_heal(__DIR__, $dir)); }

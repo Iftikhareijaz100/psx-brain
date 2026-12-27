@@ -116,7 +116,7 @@ function b_targets($dir, $S, $P, $now) {
 
 /* ---------- safety ---------- */
 const B_NOT = ['rank','scan','hr','cot','names','history','reach','model','boot','chart-long'];      // read again from outside or part of the program, so not copied
-const B_REC = ['calls','record','score','xcalls','xrecord','xt','xtrades','autopsy','practice','learn','lessons','fund','views','judged','week','scout','local','chart-log','co','mine','targets','alerts','closes'];      // what can never be read again from outside
+const B_REC = ['calls','record','score','xcalls','xrecord','xt','xtrades','autopsy','practice','learn','lessons','fund','views','judged','week','scout','local','chart-log','co','wild','newslog','mine','targets','alerts','closes'];      // what can never be read again from outside
 function b_ok($f) { return is_file($f) && filesize($f) > 1 && is_array(json_decode((string)file_get_contents($f), true)); }
 function b_backup($dir, $now) {                                  // once a day a copy of everything; kept for 7 days, and the first of each month for a year
   $d = g_pk($now); $to = "$dir/backup/$d"; @mkdir("$dir/backup", 0700); $n = $bad = 0;
