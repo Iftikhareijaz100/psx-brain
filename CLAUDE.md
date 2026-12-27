@@ -22,20 +22,22 @@ Rejected: mouse-controlled brain, no-scroll layout, gold bar chart, glowing AI c
 - `gold-watch.php` minute timer entry; `gold-lib.php` core; `gold-feed/shares/markets/news/local` data; `gold-brain/mind/learn/scout/desk` thinking; `gold-trade.php` quick/short/medium/long predictions; `gold-ai.php`, `gold-sbp.php` optional keys.
 - `public/index.php` the whole web app server side, `sw.js`, icons, font.
 - `v8/` page source. `python3 v8/build.py` writes `v8/app.html` to `app7.html` (each under 64 KB).
-- `t_*.php` server tests, `v8/t8.py` page test (250 checks). `v2 v3 watch testdata` are test data only.
+- `t_*.php` server tests, `v8/t8.py` page test (237 checks), `v8/t8s.py N/3` every page on 14 screen sizes (42 checks in all). `v2 v3 watch testdata` are test data only.
 
 - `engine/` decision engine used by the scheduled runs. `research/` scripts behind the findings (their data is not included).
 
 ## Test
     bash setup.sh      # once per cloud session
     for t in t_desk t_lib t_mind t_mk t_scout t_learn t_brain t_feed2 t_trade t_local; do php $t.php | tail -1; done
-    python3 v8/build.py && (cd v8 && python3 t8.py)    # about 8 minutes; `t8.py tr` is the short run
-All server tests passed on 27 Dec. The share prices in `history.json` and the daily highs and lows in `state.json` are made up (the exchange restricts republishing its data). With them 249 of 250 page checks pass; `year range and risk` needs real prices.
+    python3 v8/build.py
+    cd v8 && (python3 t8.py & for i in 1 2 3; do python3 t8s.py $i/3 & done; wait)    # side by side, about 4 minutes; `t8.py tr` is the short run
+All server tests passed on 27 Dec. The share prices in `history.json` and the daily highs and lows in `state.json` are made up (the exchange restricts republishing its data). With them 278 of 279 page checks pass; `year range and risk` needs real prices. In a cloud session `t_mind` (25 of 26) and `t_scout` (53 of 54) each miss one check that needs research data not in this repo.
 
 ## Deploy (Hostinger connector, tool hosting_files_write, create_only=false)
 The server is the live truth. Before editing, compare the server file with the repo copy.
 - domain punsmixx.com: `../../gold-*.php`, `../../gold-watch-data/app.html` ... `app7.html`, and `../../gold-watch-data/site/index.php`
 - domain solarrequests.com: `domains/solarrequests.com/public_html/gold/index.php` (index.php goes to BOTH places)
+- Small page changes: `hosting_files_edit` on `gold-watch-data/appN.html` (domain gold.solarrequests.com), one exact replacement at a time. `v8/build.py` keeps the old cut points between the seven files, so a small change touches only a few lines. Then read all seven back and compare them with the repo.
 - Upload new included files before the files that load them. A file the tool refuses as a credential: check it holds no real key, then use hosting_files_edit.
 - After upload: hosting_cron-jobs_output (find this timer with the connector's cron job list: it is the one that runs gold-watch.php) says "ok", or "old price" when gold is closed; `gold-watch-data/log.json` has no "fault".
 
@@ -45,6 +47,8 @@ Two Claude scheduled tasks feed the server: evening weekdays 17:41 PKT ("PSX Bra
 ## Where it stands
 Live: version 12 (official gold/silver/KSE/dollar rates, Check a trade, share guard, news for halal companies, four trade types). Record on 27 Dec: 12 of 12 price ranges right, the one direction call wrong; far too few to judge.
 Open: Gemini key (aistudio.google.com/apikey) and State Bank key (easydata.sbp.org.pk) not added; alerts reach one device; share prices once a day; legal (SECP) advice before selling the tool.
+
+Interface pass on 27 Dec (live): the home brain stays in the free space beside, over or under the words on every screen size (`brainFit` in `v8/views.js`), no floating labels, no spin; the status line fades instead of typing; Trades opens on the length that says Yes; the pretend account explains it is not a buy signal. Next, as the owner asked: stronger chart, technical and company analysis, each tested on old prices before it is shown.
 
 ## Test findings to respect
 Quick gold trades do not pay (about 3% dealer cut). Bitcoin 4-hour direction 53%. Only tested short plan: buy a PSX panic (372 trades, 62% won, +3.6%). Medium plans need 40 of 100 healthy shares. Gold kept 1 year won 73 of 100.
@@ -64,7 +68,7 @@ Quick gold trades do not pay (about 3% dealer cut). Bitcoin 4-hour direction 53%
 ## Ideas for next work (not built, not tested; propose, then build what the owner picks)
 - Check the record every week and show it simply per trade type.
 - A weekly summary alert (one message, no new scheduled task: the minute timer can send it).
-- A guard for owned gold (today the guard covers shares only).
+- A fuller guard for owned gold (today gold only gets "sell half at +20%" and "sell the rest" alerts, `gold-watch.php`).
 - Urdu language switch.
 - Purification amount on share dividends for halal investors (first find a permitted data source).
 - Backtest button in Check a trade: how did this exact share do after similar days.

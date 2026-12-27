@@ -9,9 +9,16 @@ h=f'''<!DOCTYPE html>
 {js}</script></body></html>
 '''
 L=h.split('\n');P=[];c='';lim=47000
-for l in L:
-    if len((c+l).encode())>lim and c:P.append(c);c=''
-    c+=l+'\n'
-P.append(c)
+# keep the old cuts while they still fit, so a small change touches only a few lines of a few files on the server
+try:cut=[open(R+f'app{i}.html').readline().rstrip('\n') for i in range(2,8)]
+except OSError:cut=[]
+if cut and all(L.count(x)==1 for x in cut) and [L.index(x) for x in cut]==sorted(L.index(x) for x in cut):
+    k=[0]+[L.index(x) for x in cut]+[len(L)];P=['\n'.join(L[a:b])+'\n' for a,b in zip(k,k[1:])]
+if not P or max(len(p.encode()) for p in P)>60000:
+    P=[]
+    for l in L:
+        if len((c+l).encode())>lim and c:P.append(c);c=''
+        c+=l+'\n'
+    P.append(c)
 for i,p in enumerate(P):open(R+f'app{i+1 if i else ""}.html','w').write(p)
 print(len(h.encode()),[len(p.encode()) for p in P])

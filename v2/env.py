@@ -1,5 +1,5 @@
 import subprocess,os,shutil,json,hashlib,time,math,random
-H='/tmp/ghome2';D=H+'/gold-watch-data/';S0='/home/claude/site/'
+H=os.environ.get('T8_HOME','/tmp/ghome2');D=H+'/gold-watch-data/';S0='/home/claude/site/'
 def up(port=8141,rich=True):
     shutil.rmtree(H,ignore_errors=True);os.makedirs(D);shutil.copy(S0+'gold-lib.php',H);shutil.copy(S0+'v2/app.1.html',D+'app.html');shutil.copy(S0+'v2/app.2.html',D+'app2.html');shutil.copy(S0+'history.json',D)
     st=json.load(open(S0+'state.json'));now=int(time.time())

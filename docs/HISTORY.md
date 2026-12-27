@@ -99,8 +99,16 @@ An older "midday price alert" task is switched off; it opened a banned site, so 
 - Selling the tool needs legal advice about SECP rules first.
 
 ## 9. What is in this repository
-- `gold-*.php`, `public/`, `v8/`: the live server and page. `t_*.php`, `v8/t8.py`: tests (server tests passed on 27 Dec; 249 of 250 page checks pass with the made-up prices).
+- `gold-*.php`, `public/`, `v8/`: the live server and page. `t_*.php`, `v8/t8.py`: tests (server tests passed on 27 Dec; 278 of 279 page checks pass with the made-up prices).
 - `engine/`: the decision engine used by the scheduled runs, with its tests. Not run again on 27 Dec.
 - `research/`: the scripts behind the findings in part 5, kept for reference. The downloaded price data they used is not included, so they will not run as they are.
 - `watch/`, `v2/`, `v3/`, `testdata/`: test data. Share price series in `history.json` and `state.json` are made up.
 - Secrets are not here. Keys live only on the server.
+
+## 10. Interface pass, 27 Dec (Claude Code)
+The owner said the moving brain on the home page sits on the words and asked for a more professional look, then deeper analysis in the backend.
+- The brain now measures the words and buttons and takes the largest free space. Its labels, spin and scroll turn are gone. Tested on 14 screen sizes, 320 to 2560 wide: it touches no word.
+- The status line fades between messages. The bar numbers on Trades are readable over the dashed line.
+- Trades opens on the length that says Yes. The pretend account now says that it is not a buy signal.
+- Found and fixed on the way: the first version of the fade shared a name with the Tools switch and flashed as a grey pill. A test now covers it.
+- Weak points seen in the check: 12 finished predictions, all bitcoin and ether, 12 inside the range, 0 of 1 direction right. Price ranges missed by 0.70% on average against 0.63% for simply saying "no change". The backup skips several record files. World news from GDELT has never loaded.
