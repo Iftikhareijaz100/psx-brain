@@ -161,3 +161,18 @@ The owner asked for candle and chart patterns on every digital asset, views for 
 - On the page: the Chart tab with candles and four time lengths, in groups (candles, shapes, trend and speed, floor and ceiling); "Every time length at a glance" for all markets; the same time length under each trade type; "Candles explained" with a drawing and the honest result of each; candle questions in Ask; a line in "What works, and what does not".
 - It never says buy or sell and never rings the phone. Coins stay "watch only".
 - Rising candles are hollow and falling ones filled, because red and green look the same to some eyes.
+
+## 16. Bigger trades, 27 Dec (Claude Code): tested, not built yet
+The owner said what the project is for: a brain that does the work of an experienced trader, tells every big move, and brings trades with big moves and a high success rate, on the spot market and with margin or futures. The predictions so far (a day, a few hundred dollars of Bitcoin) are too small to trade.
+- Test: 52 coins, daily prices 2017 to Nov 2026, coins that died included. Bought at the next day's opening price, 0.4% costs. Until June 2022 chooses, from July 2022 on must agree. 22 ideas with 14 kinds of exits on two groups of coins. `research/swing.py` repeats the two that were kept.
+- **Strong month** (Bitcoin or Ether up more than 20% in 30 days, above its 50-day average, Bitcoin above its 100-day average): 101 trades, 68 of 100 won in the old years, 71 in the new ones, +5.5% and +5.0% on average, kept about 15 days. All 21 other choices of the numbers I tried made money in both halves too, but little when the rise is counted over 45 or 60 days.
+- **Crash week** (one of the 10 biggest coins of that day fell more than 25% in a week): 141 trades, 69 and 75 of 100 won, +4.6% and +7.4%, kept about 8 days. With the 20 biggest it is weaker.
+- Together, a quarter of the money in each trade: 237 trades, about 27 a year, 68 and 73 of 100 won, a usual win 12 to 14%, a usual loss 8 to 15%. Money x15, worst fall 40% on the way. Only holding Bitcoin: x7, worst fall 77%. Bad years: 2018 (4 of 12 won), 2022 (54 of 100).
+- Mistake avoided: with nine coins that are big **today** crash weeks looked better (74 of 100). In a first count over all 52 coins the account fell 65%. The list must be the one of that day.
+- **Selling short is not reliable**: 9 forms. The ones that looked good until June 2022 lost or made about nothing after it. A few made a little later, on too few trades to believe.
+- **Futures add danger, not skill.** A long position paid 1.3% of funding fees a trade on average. The same trades: 1x 14 times the money, worst fall 40%; 2x 77 times, worst fall 78%, 2 trades wiped out; 3x worst fall 87%, 12 wiped out; 5x four fifths of the money lost; 10x all lost.
+- Trades of hours to a few days on 4-hour candles: good until 2022, nothing reliable after it (best: 55 of 100 won, +1.5%, 102 trades).
+- The crowd numbers of the futures market (funding, open interest, long or short): when the crowd was not long the next 20 days were often better, but not in both coins and both halves. Not enough for a rule. To be written down live.
+- Gold token 2020-26: strong months won 72 of 100, any day 60, in years when gold only rose. In 1985-89 it did not help. Not proven, and the dealer's 3% is bigger than the gain.
+- On 27 Dec neither plan says buy: Bitcoin is down 18.5% in 30 days.
+The plan built on this is in `docs/TRADE_BRAIN_PLAN.md`. It waits for the owner's choice.
