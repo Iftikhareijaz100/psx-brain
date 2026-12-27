@@ -62,6 +62,10 @@ function g_due($dir, $now) {                                    // what the phon
   return $o;
 }
 function g_night($now) { $h = (int)gmdate('Gi', $now+18000); return $h >= 2300 || $h < 730; }
+function g_told($dir, $now, $ids) {
+  $k = array_column(g_load("$dir/alerts.json"), 'kind', 'id'); $n = count(array_filter($ids, fn($i)=>($k[$i] ?? '') === 'news'));
+  g_change("$dir/notify.json", function (&$x) use ($ids,$now,$n) { $d = g_pk($now); $x['told'] = array_slice(array_merge($x['told'] ?? [], $ids), -200); $x['nn'] = (($x['nd'] ?? '') === $d ? $x['nn'] : 0)+$n; $x['nd'] = $d; $x['tries'] = 0; });
+}
 function g_push($dir, $now, $post = 'g_post', $only = null) {     // an empty signal; the phone then fetches the alert itself
   $due = []; if (!$only) { $due = g_due($dir, $now); if (!$due) return ['sent'=>0,'failed'=>0]; if (g_night($now)) return ['sent'=>0,'failed'=>0,'held'=>count($due)];   // shops and the exchange are shut: ring at 7:30
     g_change("$dir/notify.json", function (&$x) use ($due,$now) { $x['last'] = $due; $x['at'] = $now; }); }
@@ -76,10 +80,6 @@ function g_push($dir, $now, $post = 'g_post', $only = null) {     // an empty si
   if ($gone) g_change("$dir/subs.json", function (&$x) use ($gone) { foreach ($gone as $g) unset($x[$g]); });
   if ($due) { $t = $ok ? 5 : (g_load("$dir/notify.json")['tries'] ?? 0)+1; if ($t >= 5) g_told($dir, $now, $due); else g_change("$dir/notify.json", function (&$x) use ($t) { $x['tries'] = $t; }); }
   return ['sent'=>$ok,'failed'=>$bad];
-}
-function g_told($dir, $now, $ids) {
-  $k = array_column(g_load("$dir/alerts.json"), 'kind', 'id'); $n = count(array_filter($ids, fn($i)=>($k[$i] ?? '') === 'news'));
-  g_change("$dir/notify.json", function (&$x) use ($ids,$now,$n) { $d = g_pk($now); $x['told'] = array_slice(array_merge($x['told'] ?? [], $ids), -200); $x['nn'] = (($x['nd'] ?? '') === $d ? $x['nn'] : 0)+$n; $x['nd'] = $d; $x['tries'] = 0; });
 }
 
 /* ---------- the studies hand over their results here ---------- */
@@ -112,12 +112,13 @@ function g_ingest($dir, $now) {
     if (is_array($w = $x['world']['kse100'] ?? null) && is_numeric($w['v'] ?? null) && $w['v'] > 20000 && $w['v'] < 2000000 && g_day($w['at'] ?? '') && g_day($w['at']) <= g_pk($now)) g_change("$dir/world.json", function (&$c) use ($w) { $c['kse100'][g_day($w['at'])] = round((float)$w['v'],2); ksort($c['kse100']); $c['kse100'] = array_slice($c['kse100'], -400, null, true); $c['src'] = substr((string)($w['src'] ?? ''), 0, 300); });   // the exchange's main index, as printed in the papers
     if (is_array($x['events'] ?? null)) g_save("$dir/events.json", array_slice(array_values(array_filter($x['events'], fn($e)=>is_array($e) && g_day($e['d'] ?? '') && is_string($e['t'] ?? null))), 0, 40));
     if (is_array($x['lessons'] ?? null) && function_exists('l_take')) l_take($dir, $now, $x['lessons']);   // why some predictions missed
+    if (is_array($x['facts'] ?? null) && function_exists('y_take')) $co = y_take($dir, $now, $x['facts'], ($x['kind'] ?? '') === 'evening' ? g_load("$dir/inputs.json")['facts'] ?? [] : null);      // profit, debt and dividends of companies
     foreach (array_slice(array_merge([$x['idea'] ?? null], array_values((array)($x['ideas'] ?? []))), 0, 8) as $i) {
       if (!is_array($i)) continue; $good = g_good_idea($i); $skip = g_good_skip($i); if (!$good && !$skip) { $drop[] = (string)($i['s'] ?? '?'); continue; } $took[] = $i['s'];
       g_change("$dir/ideas.json", function (&$c) use ($i,$now) { $i['at'] = g_iso($now); $c[$i['s']] = $i; });
     }
   }
-  rename($f, "$dir/inbox.done.txt"); g_save("$dir/intake.json", ['at'=>g_iso($now),'ok'=>!$why,'why'=>$why,'kind'=>$x['kind'] ?? '','ideas'=>$took,'refused'=>$drop]);
+  rename($f, "$dir/inbox.done.txt"); g_save("$dir/intake.json", ['at'=>g_iso($now),'ok'=>!$why,'why'=>$why,'kind'=>$x['kind'] ?? '','ideas'=>$took,'refused'=>$drop]+(isset($co) ? ['facts'=>$co] : []));
   return $why ? "study refused: $why" : 'study taken in';
 }
 function g_plan($dir, $D) {                                      // the watcher follows the newest approved plan by itself
@@ -177,6 +178,7 @@ function g_inputs($dir, $now, $S) {
   foreach (g_load("$dir/news.json")['items'] ?? [] as $i) if ($i['at'] > $now-93600 && count($x['news']) < 30) $x['news'][] = ['s'=>implode(' ', $i['s']),'t'=>$i['t'],'u'=>$i['u'],'at'=>g_iso($i['at'])];
   if (function_exists('l_missed')) { $x['missed'] = l_missed($dir, $now); $x['lessons'] = array_slice(array_map(fn($z)=>[$z['s'],$z['c'],$z['t']], g_load("$dir/lessons.json")), -15); }
   if (function_exists('c_look')) { $f = array_merge(array_column(g_load("$dir/brain.json")['brain']['companies'] ?? [], 's'), array_keys(g_load("$dir/ideas.json")), array_keys((array)$x['mine'])); $x['unusual'] = array_values(array_filter(g_load("$dir/scout.json")['e'] ?? [], fn($e)=>in_array($e['s'], $f, true) && $e['k'] !== 'quiet')); }
+  if (function_exists('y_next')) $x['facts'] = y_next($dir, $now);
   g_save("$dir/inputs.json", $x);
 }
 

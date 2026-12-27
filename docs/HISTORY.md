@@ -123,3 +123,12 @@ The owner said yes to: chart patterns tested on old prices, a better safety copy
 - World news: the GDELT index never answers this web host (connection timed out, also with 12 seconds). The Nasdaq feed stopped too. CNBC, Mining.com and FXStreet refuse the reader too (403), and we do not disguise it. World gold news now comes from the open feeds of Investing.com, MarketWatch and the Wall Street Journal (all three answered on 27 Dec, a Sunday; no story about the gold price yet), and from Business Recorder, which prints the Reuters gold stories. The state of each feed is in `world-news.json`.
 - The share chart in the pop-up was empty on phones. Fixed.
 - The first weekly test on the server agreed: 108 busy halal shares, 248 days, 0 of 26 passed.
+
+## 12. Company check, 27 Dec (Claude Code)
+The owner chose "Widen evening study": profit, debt and dividends of each company, without paying for data.
+- The evening study got a new step (4D) and one more line in its hand-over program. Its time, engine and other steps did not change. At most 14 more web calls an evening.
+- New `gold-co.php`: the server picks up to three companies (owned first, then the followed ones, then the valued ones, then the strongest), asks again when the next quarter should be printed, and leaves a company alone for 20 days when no good figures were found.
+- Every number is checked: quarter dates, profit against profit a share (this finds wrong units), group and single figures never mixed, owners' money against profit, two open sources, no banned site, no price advice in the sentence.
+- Facts only. They are not tested on old prices, because old results are not free. So they never change a value, a verdict or a signal.
+- Found while trying it by hand: profit, profit a share and dividends are easy to find; debt often is not. PACRA and VIS rating reports print it. Many sites copy the exchange's notices and must not be used.
+- A rehearsal with the stored instructions and test data went through the whole path. The first real run is on 28 Dec.

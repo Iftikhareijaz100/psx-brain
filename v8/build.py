@@ -1,5 +1,5 @@
 import re,hashlib,json
-R='/home/claude/site/v8/';css=open(R+'page.css').read();js=''.join(open(R+f).read()+'\n' for f in('core.js','fx.js','home.js','extra.js','ask.js','views.js','mind.js','desk.js','trade.js','local.js','chart.js','main.js'));L0=json.load(open(R+'long.json'));js=js.replace('__LONG__',json.dumps(L0,separators=(',',':')))
+R='/home/claude/site/v8/';css=open(R+'page.css').read();js=''.join(open(R+f).read()+'\n' for f in('core.js','fx.js','home.js','extra.js','ask.js','views.js','mind.js','desk.js','trade.js','local.js','chart.js','co.js','main.js'));L0=json.load(open(R+'long.json'));js=js.replace('__LONG__',json.dumps(L0,separators=(',',':')))
 h=f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="robots" content="noindex"><title>PSX Brain</title><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><link rel="manifest" href="/app.webmanifest"><meta name="theme-color" content="#ffc72c"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
@@ -12,6 +12,8 @@ L=h.split('\n');P=[];c='';lim=47000
 # keep the old cuts while they still fit, so a small change touches only a few lines of a few files on the server
 try:cut=[open(R+f'app{i}.html').readline().rstrip('\n') for i in range(2,8)]
 except OSError:cut=[]
+# the line at a cut may have changed itself: then the line that begins the same way takes its place
+cut=[x if L.count(x)==1 else next(iter([l for l in L if len(x)>60 and l[:60]==x[:60]]),x) for x in cut]
 if cut and all(L.count(x)==1 for x in cut) and [L.index(x) for x in cut]==sorted(L.index(x) for x in cut):
     k=[0]+[L.index(x) for x in cut]+[len(L)];P=['\n'.join(L[a:b])+'\n' for a,b in zip(k,k[1:])]
 if not P or max(len(p.encode()) for p in P)>60000:
