@@ -1,0 +1,20 @@
+import sys,shutil,subprocess,os,json;sys.path.insert(0,'/home/claude/site/v2');import env as e0
+R='/home/claude/site/'
+def up(mode='new',port=8142):
+    p,now=e0.up(port);
+    for f in('gold-lib','gold-markets','gold-shares','gold-feed','gold-learn','gold-scout','gold-mind','gold-ai','gold-desk','gold-sbp','gold-trade','gold-local'):shutil.copy(R+f+'.php',e0.H)
+    for i,f in enumerate(('app.html','app2.html','app3.html','app4.html','app5.html','app6.html','app7.html')):(shutil.copy(R+'v8/'+f,e0.D+f) if os.path.exists(R+'v8/'+f) else None)
+    shutil.copy('/home/claude/site/v3/reach.json',e0.D+'reach.json')
+    print(subprocess.run(['php',R+'v8/seed.php',e0.D[:-1],mode],capture_output=True,text=True).stdout.strip()[-300:])
+    if mode=='live':
+        for f in os.listdir('/tmp/live'):
+            if f=='sh':shutil.copytree('/tmp/live/sh',e0.D+'sh',dirs_exist_ok=True)
+            else:shutil.copy('/tmp/live/'+f,e0.D+f)
+        S=json.load(open(e0.D+'state.json'));S['last']={'p':3628.93,'t':now-14};S['ran']=now-14;json.dump(S,open(e0.D+'state.json','w'))
+        for x in('record','score','targets','mine'):
+            if os.path.exists(e0.D+x+'.json'):os.remove(e0.D+x+'.json')
+        subprocess.run(['php','-r','define("GOLD",1);foreach(["gold-lib","gold-feed","gold-shares","gold-news","gold-brain","gold-markets"] as $f)require "/home/claude/site/$f.php";$d=rtrim($argv[1],"/");$M=g_load("$d/model.json")["m"];$B=g_load("$d/bars.json");$Q=g_load("$d/quotes.json");foreach(PRED as $s=>[$m,$a]){$b=$B[$s];$b[]=[gmdate("Y-m-d"),$Q[$s]["p"]];k_lock($d,time(),$s,$m,$M[$m],$b,$Q[$s]["p"],gmdate("Y-m-d"),$a===365,["b","s"]);}',e0.D])
+    if mode=='live':subprocess.run(['php','-r','define("GOLD",1);foreach(["gold-lib","gold-feed","gold-shares","gold-news","gold-brain","gold-markets","gold-learn","gold-scout"] as $f)require "/home/claude/site/$f.php";$d=rtrim($argv[1],"/");@unlink("$d/scout.json");@unlink("$d/week.json");@unlink("$d/worth.json");c_run($d,time(),["last"=>["p"=>3628.93,"t"=>time()],"fx"=>276.1]);',e0.D])
+    if mode=='live' and os.path.exists('/tmp/live/scout.json'):shutil.copy('/tmp/live/scout.json',e0.D+'scout.json')
+    subprocess.run(['php',R+'v8/seed2.php',e0.D[:-1],mode])
+    return p,now

@@ -1,0 +1,15 @@
+Options -Indexes
+DirectoryIndex index.php
+<IfModule mod_headers.c>
+Header set X-Robots-Tag "noindex, nofollow"
+<FilesMatch "^sw\.js$">
+Header set Cache-Control "no-cache"
+</FilesMatch>
+</IfModule>
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# This folder exists only at gold.solarrequests.com, never under the main website
+RewriteCond %{HTTP_HOST} !^gold\.solarrequests\.com$ [NC]
+RewriteRule ^ - [R=404,L]
+RewriteRule ^$ index.php [L]
+</IfModule>

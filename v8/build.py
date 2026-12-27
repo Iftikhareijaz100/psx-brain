@@ -1,0 +1,17 @@
+import re,hashlib,json
+R='/home/claude/site/v8/';css=open(R+'page.css').read();js=''.join(open(R+f).read()+'\n' for f in('core.js','fx.js','home.js','extra.js','ask.js','views.js','mind.js','desk.js','trade.js','local.js','main.js'));L0=json.load(open(R+'long.json'));js=js.replace('__LONG__',json.dumps(L0,separators=(',',':')))
+h=f'''<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="robots" content="noindex"><title>PSX Brain</title><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><link rel="manifest" href="/app.webmanifest"><meta name="theme-color" content="#ffc72c"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+{css}</style></head><body><div id="load"><div><b>PSX Brain</b><i></i></div></div><div id="app"><nav aria-label="Main"></nav><main id="view"></main></div>
+<dialog aria-labelledby="dt"><div class="shh"><h2 id="dt"></h2><button class="x" data-x aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><div class="shb"></div></dialog><div id="toast" role="status" aria-live="polite"></div>
+<script nonce="__NONCE__">
+{js}</script></body></html>
+'''
+L=h.split('\n');P=[];c='';lim=47000
+for l in L:
+    if len((c+l).encode())>lim and c:P.append(c);c=''
+    c+=l+'\n'
+P.append(c)
+for i,p in enumerate(P):open(R+f'app{i+1 if i else ""}.html','w').write(p)
+print(len(h.encode()),[len(p.encode()) for p in P])

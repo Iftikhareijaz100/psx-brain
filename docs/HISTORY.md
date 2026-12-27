@@ -1,0 +1,106 @@
+# PSX Brain: full record of the chat (22 to 27 December 2026)
+
+For Claude Code. Read CLAUDE.md first (rules, files, test, deploy), then this.
+Times are Pakistan time. The owner's requests are summarised, not word for word: the early part of the chat had been compressed. Where this file and the code disagree, the code and the server are right.
+
+## 1. The goal
+An "AI brain" that works all day on its own, watches gold (main target), halal PSX shares, and silver and crypto, and says in simple words when and at what price to buy or sell. Halal only, plain buying and selling. Medium and high risk. The owner has little trading knowledge. Maybe sell the tool later.
+
+## 2. What the owner asked, in order
+**22 Dec**
+1. 12:39 An agent that checks the market 24/7: gold, silver, Pakistani companies by news, chart, fundamentals and technicals; best buy and sell price; halal; not so many checks that chances are missed.
+2. 12:52 Not what I meant: build a brain that really does these things; add any skill or plugin that helps.
+3. 13:01 to 13:19 What is scheduled? Make it stronger and unbreakable. How do I see it and get alerts? Only medium and high risk, calculated prices, gold first, not many schedules.
+4. 14:02 A simple, professional, animated, high-contrast screen, notifications on the laptop.
+
+**24 Dec**
+
+5. 15:25 to 17:19 Improve the backend a lot; work 24/7; find the best price. Approved a watcher on Hostinger.
+6. 17:23 to 17:44 Start again; does it really run on Hostinger? A real address that works on the phone with the laptop closed. Find hidden opportunities.
+7. 18:35 Does using my domain hurt its Google ranking or reputation?
+8. 18:56 Alerts only for opportunities and big things; stronger backend; redesign. "The color bonding is perfect", improve contrast.
+9. 19:31 Better interface with heavy animation; predict prices and record right or wrong; best entry and ceiling price; add silver, crypto, other markets.
+10. 22:33 to 23:03 Interface confusing; mouse-controlled brain is not good. "The current interface is good. Just polish it." Correct, current information; learn from mistakes every day; feel like a personal assistant.
+11. 23:35 Much more detail and polish, more in the backend.
+
+**25 Dec**
+
+12. Continue; add new things, not repeats. Tell me what is going on, up or down, target price to enter, do the daily monitoring a person would do.
+
+**26 Dec**
+
+13. 14:19 Polish every part, more new things, say what is missing and which keys are needed.
+14. 16:29 Separate trade types (hours, days and weeks, months, a year), each with predictions; after every miss find why and fix it.
+15. 18:51 What should be added, how many keys, and are all the time ranges done?
+16. 19:57 to 21:10 Move the work to Claude Code; repo created.
+
+**27 Dec**
+
+17. Write down everything from the chat for Claude Code.
+
+## 3. What was built, in order
+0. First version (22 Dec, sent as a zip): a Python agent meant for GitHub Actions and Telegram that read PSX's closing file. It is replaced and not in this repository. Do not revive it as it was: it reads psx.com.pk, which is banned.
+1. Gold study on long price history (from 1975), holding times for halal shares, first page built around gold with buy and sell prices.
+2. Two Claude scheduled runs and a small database (in a Claude artifact).
+3. An engine in code that makes the buy and sell decisions, so the AI can stop a buy but never invent one. Source: `engine/engine.py`.
+4. A watcher on the owner's Hostinger account, then a private page on gold.solarrequests.com with login, phone install and push alerts.
+5. Stronger backend: every-minute checks, second gold price source, gold drivers (US real rate, dollar, rupee), news, activity log, backup, self-check.
+6. Tools: holdings with profit, own price alerts, dealer price check, zakat.
+7. Daily prices of halal shares from EODHD (owner's free key).
+8. Markets and predictions: locked before the result, marked after, ranges corrected from misses.
+9. Expected buy price: how often and how soon each lower price came in the past.
+10. Learning page, practice account with pretend money, scout for unusual shares, market health, weekly report.
+11. Thinking part: market story, news judge, free questions (needs a free language model key).
+12. Desk: how long to wait for a lower price, world news, US data days, State Bank figures, fingerprint sign-in, one-minute brief, report card per share, buy planner.
+13. Version 11 (26 Dec): Trades page with quick, short, medium and long trades.
+14. Version 12 (26 Dec): official jewellers' gold and silver rate, KSE-100 close, interbank dollar from newspaper feeds; news for halal companies; guard for owned shares; Check a trade (gold, shares, silver, Bitcoin, Ethereum); polish.
+
+Page tabs: Home, Markets, Trades, Ask, Results, Mine, Tools.
+
+## 4. Design choices
+- Kept: yellow, black and white; the current layout; scrolling and scroll animation; main things visible on load.
+- Rejected: mouse-controlled brain, no-scroll screen, gold bar chart, glowing AI core, anything crowded or confusing.
+
+## 5. What the tests on old prices said
+These are backtests on past prices. They are not money earned and not a promise.
+- **Most important:** in the first version's test, January 2018 to October 2026, its share picks made 10.9% a year and the KSE-100 index made 17.3% (worst fall 36% against 42%). Without its one best share they made 6.5%. Picking shares did not beat simply holding the index. That test was also flattering: it held only companies still in the KSE-100.
+- The first version's rule for real money: keep it on paper for at least 6 months. If it is not ahead of the Meezan index fund (MZNPETF), the fund is the better choice.
+- Quick trades: tested on 8,200 pieces of gold prices and 13,000 of Bitcoin. After costs nothing paid for gold or shares.
+- Coins: up or down was right 53 times in 100. Costs are bigger than that edge.
+- Gold: the dealer's cut is about 3%. A buy kept one year won 73 times in 100.
+- Short trades: only "buy the panic" (market falls 5% in a week, a share falls 14% or more) held up: 372 trades, 62% won, +3.6% on average.
+- Medium and long share trades need 40 of 100 busy shares above their long average.
+- Big US news days: gold ranges were right only 46 times in 100; after widening on each miss, about 80.
+- Pausing a good rule after a few losses made results worse.
+- Gold and shares mix since 2005: about 23% a year after costs, with a fall of 32% on the way. Backtest only; treat with doubt.
+- Unusual share signs are weak (44 to 56 times in 100). Heavy buying told nothing.
+
+## 6. Results so far (server, 27 Dec about 10:00)
+- 12 predictions marked, all Bitcoin and Ethereum: 4 next-day and 8 four-hour. All 12 prices ended inside their range.
+- Only 1 of them said a direction (Bitcoin, leaned up): it was wrong.
+- This proves nothing yet. Ranges are meant to hold about 8 times in 10, the market was quiet, and 12 is very few.
+
+## 7. The two scheduled runs (they stay on the owner's Claude account; do not create copies)
+**Evening study**, weekdays 17:41.
+Loads state from the artifact database and `engine.txt`, checks its sha256 (d851b0b53891000d986f405d0ae9e241203874dac4e437e5855f74fa4a4171b8, same as `engine/engine.py`), reads `gold-watch-data/inputs.json`, collects gold quotes, the halal list and news, may value up to 3 new shares, explains up to 3 missed predictions, runs the engine, saves to the database and sends one package to `gold-watch-data/inbox.txt`.
+
+**Morning check**, daily 08:43. A shorter version for overnight gold and big news.
+
+If you change the engine, the engine stored in the artifact and the sha256 written inside both run prompts must change too, or the runs will refuse it. Ask the owner first.
+An older "midday price alert" task is switched off; it opened a banned site, so do not turn it on. Other tasks on the account are not part of this project.
+
+## 8. What is missing or weak
+- Share prices arrive once a day, not live.
+- Company announcements come only from newspapers, not from the exchange.
+- Prediction record is very young; wait for about 50 results before judging.
+- Alerts reach one device only.
+- Two free keys not added: Gemini (aistudio.google.com/apikey) and State Bank EasyData (easydata.sbp.org.pk). The owner types them on the page under Tools.
+- The official 10-gram gold rate had not appeared on the live page at the last check.
+- Selling the tool needs legal advice about SECP rules first.
+
+## 9. What is in this repository
+- `gold-*.php`, `public/`, `v8/`: the live server and page. `t_*.php`, `v8/t8.py`: tests (server tests passed on 27 Dec; 249 of 250 page checks pass with the made-up prices).
+- `engine/`: the decision engine used by the scheduled runs, with its tests. Not run again on 27 Dec.
+- `research/`: the scripts behind the findings in part 5, kept for reference. The downloaded price data they used is not included, so they will not run as they are.
+- `watch/`, `v2/`, `v3/`, `testdata/`: test data. Share price series in `history.json` and `state.json` are made up.
+- Secrets are not here. Keys live only on the server.
