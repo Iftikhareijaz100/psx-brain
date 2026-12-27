@@ -17,9 +17,9 @@ const X_SET = [
   'dip'=>['type'=>'medium','m'=>'share','n'=>'A dip in a strong share','days'=>63,'stop'=>.2,'tgt'=>null,'max'=>3,'cost'=>.005,'from'=>2010,'t'=>[478,.554,.0728,-.225,.387]],
   'trend'=>['type'=>'medium','m'=>'share','n'=>'A strong trend','days'=>63,'stop'=>.2,'tgt'=>null,'max'=>4,'cost'=>.005,'from'=>2010,'t'=>[509,.556,.0711,-.225,.406]],
   'year'=>['type'=>'long','m'=>'share','n'=>'A strong trend, kept a year','days'=>247,'stop'=>.3,'tgt'=>null,'max'=>4,'cost'=>.005,'from'=>2010,'t'=>[236,.602,.3084,-.328,1.042]],
-  'c24'=>['type'=>'quick','m'=>'coin','n'=>'A coin after a 10% fall in a day','days'=>1,'stop'=>null,'tgt'=>null,'max'=>2,'cost'=>.004,'from'=>2018,'t'=>[97,.588,.0041,-.077,.061]],
-  'chigh'=>['type'=>'short','m'=>'coin','n'=>'A coin at a new 20-day high','days'=>7,'stop'=>null,'tgt'=>null,'max'=>2,'cost'=>.004,'from'=>2018,'t'=>[264,.485,.0136,-.091,.149]],
-  'cup'=>['type'=>'medium','m'=>'coin','n'=>'A coin in a long rise','days'=>30,'stop'=>.15,'tgt'=>null,'max'=>2,'cost'=>.004,'from'=>2018,'t'=>[128,.445,.0377,-.19,.394]]];
+  'c24'=>['old'=>1,'type'=>'quick','m'=>'coin','n'=>'A coin after a 10% fall in a day','days'=>1,'stop'=>null,'tgt'=>null,'max'=>2,'cost'=>.004,'from'=>2018,'t'=>[97,.588,.0041,-.077,.061]],
+  'chigh'=>['old'=>1,'type'=>'short','m'=>'coin','n'=>'A coin at a new 20-day high','days'=>7,'stop'=>null,'tgt'=>null,'max'=>2,'cost'=>.004,'from'=>2018,'t'=>[264,.485,.0136,-.091,.149]],
+  'cup'=>['old'=>1,'type'=>'medium','m'=>'coin','n'=>'A coin in a long rise','days'=>30,'stop'=>.15,'tgt'=>null,'max'=>2,'cost'=>.004,'from'=>2018,'t'=>[128,.445,.0377,-.19,.394]]];
 const X_BR = .4;                                                  // medium and long share trades need 40 of 100 busy shares above their long average
 const X_KEEP = 30;                                                // the test counts as much as 30 new trades, so a few losses do not stop a good rule
 /* how often a holding time ended with a profit after costs: gold in rupees since 1990 with the dealer's 3% cut, one halal share since 2002 with 1%, bitcoin since 2014 with 0.8% */
@@ -107,9 +107,6 @@ function x_find($dir, $now, $K) {                                 // [rule, shar
     if ($fit && $t && $t[0] > .7 && $t[2]) { $u = $d = []; for ($i = max(1, $n-120); $i < $n; $i++) { $g = $b[$i]-$b[$i-1]; $u[] = max($g, 0); $d[] = max(-$g, 0); } $dd = k_ewm($d, 1/3); if ($dd > 0 && 100-100/(1+k_ewm($u, 1/3)/$dd) < 15) $o[] = ['dip', $s, $b[$n-1], $x['day']]; }
     if ($fit && isset($V['picks'][$s])) { $o[] = ['trend', $s, $b[$n-1], $x['day']]; $o[] = ['year', $s, $b[$n-1], $x['day']]; } }
   usort($fall, fn($a,$b)=>$a[4] <=> $b[4]); foreach ($fall as $f) $o[] = array_slice($f, 0, 4);
-  $B = g_load("$dir/bars.json"); $Q = g_load("$dir/quotes.json"); foreach (['BTC','ETH'] as $s) { $q = $Q[$s] ?? null; $b = array_column($B[$s] ?? [], 1); $n = count($b); if (!$q || $now-$q['t'] > 900 || $n < 120) continue; $d = gmdate('Y-m-d', $now);
-    if ($b[$n-1] >= max(array_slice($b, -20))) $o[] = ['chigh', $s, $q['p'], $d]; if ($b[$n-1] > array_sum(array_slice($b, -100))/100 && $b[$n-1] > $b[$n-91]) $o[] = ['cup', $s, $q['p'], $d];
-    $h = null; foreach (g_load("$dir/hr.json")[$s] ?? [] as $x) if (abs($x[0]-($now-86400)) < 2700) $h = $x[1]; if ($h && $q['p']/$h-1 < -.095) $o[] = ['c24', $s, $q['p'], $d]; }
   return $o;
 }
 function x_px($dir, $s) { if (isset(PRED[$s])) { $q = g_load("$dir/quotes.json")[$s] ?? null; return $q ? [$q['p'], gmdate('Y-m-d', $q['t'])] : null; } $r = g_load("$dir/rank.json")['s'][$s] ?? null; return $r ? [(float)$r['p'], $r['day']] : null; }

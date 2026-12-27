@@ -162,7 +162,7 @@ The owner asked for candle and chart patterns on every digital asset, views for 
 - It never says buy or sell and never rings the phone. Coins stay "watch only".
 - Rising candles are hollow and falling ones filled, because red and green look the same to some eyes.
 
-## 16. Bigger trades, 27 Dec (Claude Code): tested, not built yet
+## 16. Bigger trades, 27 Dec (Claude Code): the tests
 The owner said what the project is for: a brain that does the work of an experienced trader, tells every big move, and brings trades with big moves and a high success rate, on the spot market and with margin or futures. The predictions so far (a day, a few hundred dollars of Bitcoin) are too small to trade.
 - Test: 52 coins, daily prices 2017 to Nov 2026, coins that died included. Bought at the next day's opening price, 0.4% costs. Until June 2022 chooses, from July 2022 on must agree. 22 ideas with 14 kinds of exits on two groups of coins. `research/swing.py` repeats the two that were kept.
 - **Strong month** (Bitcoin or Ether up more than 20% in 30 days, above its 50-day average, Bitcoin above its 100-day average): 101 trades, 68 of 100 won in the old years, 71 in the new ones, +5.5% and +5.0% on average, kept about 15 days. All 21 other choices of the numbers I tried made money in both halves too, but little when the rise is counted over 45 or 60 days.
@@ -175,4 +175,19 @@ The owner said what the project is for: a brain that does the work of an experie
 - The crowd numbers of the futures market (funding, open interest, long or short): when the crowd was not long the next 20 days were often better, but not in both coins and both halves. Not enough for a rule. To be written down live.
 - Gold token 2020-26: strong months won 72 of 100, any day 60, in years when gold only rose. In 1985-89 it did not help. Not proven, and the dealer's 3% is bigger than the gain.
 - On 27 Dec neither plan says buy: Bitcoin is down 18.5% in 30 days.
-The plan built on this is in `docs/TRADE_BRAIN_PLAN.md`. It waits for the owner's choice.
+The plan built on this is in `docs/TRADE_BRAIN_PLAN.md`. The owner chose both on 27 Dec: spot signals, and futures as practice.
+
+## 17. The trade brain for coins, 27 Dec (Claude Code)
+The owner answered "Both": real spot buy signals for coins, and a futures practice account at 2x that never gives a signal. Before this, coins were watch only.
+- **Trade finder** (`gold-swing.php`): daily candles of the 31 coins that may be bought, 16 that only count in the ranking, and new big coins found once a week. First source Binance's open market data, second Kraken, never mixed. Every day after midnight UTC (5 in the morning in Pakistan) it looks for a strong month and a crash week. A signal lives until 5 in the afternoon.
+- **Left out on purpose:** joke coins, coins that live from lending with interest or from betting, and coins nobody has checked. They still count when the 10 biggest are chosen, as in the test. Leaving them out changed nothing (68 and 71 of 100).
+- **Bought later than the test:** the test buys at 5 in the morning, a person cannot. Bought 4, 8 or 12 hours later the plans won as often (strong month 74, 77, 80 of 100 in the new years, crash week 78, 74, 70). A rule "do not buy above this price" made it worse, so there is none. The practice buys at 8 in the morning and checks everything once more first.
+- **Checker:** may stop a trade, never make one. Stops: very bad news about the coin itself (trading stopped, delisted, bankrupt), two price sources that do not agree. Warns: a big US number within a day, Bitcoin falling hard, a crowd with borrowed money, a hack in the news. News never stops Bitcoin or Ether: in the first evening the headlines about them would have stopped every trade.
+- **Alerts:** buy signal, signal taken back, sell signal (target, limit, last day), and big moves of Bitcoin (8% in a day, about 11 a year) and Ether (10%, about 14 a year).
+- **Practice:** three accounts from 100: paid in full, futures at 2x with the real funding fee, and only holding Bitcoin.
+- **Learner:** every loss gets its reason; once a month both plans are tested again on the kept prices; a plan stops itself when the monthly test or the live trades lose money. First test on the server, with the 28 coins loaded by then: strong month 13 of 16 won, crash week 23 of 33, since the end of 2024. From January it uses all coins.
+- **Second opinion:** funding fee, long or short, open interest of Bitcoin and Ether, every 4 hours, written down with each trade, no vote until it has proved itself.
+- **Page:** Trades, Short: today's signal, running trades, how far each plan is from a yes, what was left out and why, the practice accounts, what borrowed money did on old prices, finished trades. One tap switches the coin signals off. Also in Ask, Check a trade, Results and Home, and coin news under Crypto.
+- The PHP brain was compared with the research script on the same prices: strong month the same trades exactly, crash week 188 of 192.
+- Found while testing: the first look on the server was made with 12 coins, so "the 10 biggest" were the wrong ones. Now it waits until every coin has been asked. TON was no longer traded at the source, so its old price is put aside. A coin that hardly moves is money, not a coin. The prices of very cheap coins (Pepe, Bonk) were cut to five digits after the point, Pepe became zero, and the whole look stopped with "Division by zero". Now seven digits that count are kept, a coin with broken prices is left out alone, and Tools shows "Daily look at the coins" as late if a look is missing.
+- The three weaker coin plans of `gold-trade.php` open nothing new.
