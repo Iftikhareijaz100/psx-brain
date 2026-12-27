@@ -27,7 +27,7 @@ function shp(s){const x=A.prices?.[s],r=D.read[s],k=K?.rank?.s?.[s];const o=[];i
 const buyP=s=>s==='GOLD'?(nextPart()?.p??D.read.GOLD.fair):D.read[s]?.fair??(A.ideas||[]).find(i=>i.s===s)?.fair??null,gap=s=>{const p=now(s),b=buyP(s);return p&&b?p/b-1:null};
 const idea=s=>D.read[s]?null:(A.ideas||[]).find(i=>i.s===s),done=()=>D.plan?.done||[],parts=()=>D.read.GOLD.parts.map((p,i)=>({i,p,done:done().includes(i),hit:now('GOLD')<=p})),nextPart=()=>parts().find(x=>!x.done&&!x.hit)||parts().find(x=>!x.done);
 const oldDays=s=>{const x=shp(s);return x?Math.max(0,Math.round((Date.now()+18e6)/864e5-new Date(x.d)/864e5-.5)):99};
-const fails=s=>Object.entries(D.read[s]?.pass||idea(s)?.ck||{}).filter(([k,v])=>!v&&!['value','strong'].includes(k)).map(x=>x[0]),kind=s=>D.val[s]?.kind;
+const fails=s=>Object.entries(D.read[s]?.pass||idea(s)?.ck||{}).filter(([k,v])=>!v&&!['value','strong','steady'].includes(k)).map(x=>x[0]).concat(rBad(s)?['steady']:[]),kind=s=>D.val[s]?.kind;
 function state(s){const m=A.mine[s],p=now(s),g=s==='GOLD';if(p==null)return'none';if(m&&kind(s)!=='fund'){const n=g?deal(p):p;if(n>=m.p*(g?1.2:1.5))return'sell';if(!g&&n<=m.p*.7)return'exit'}if(s==='SILVER'||isUS(s))return'watch';const x=gap(s);if(x==null)return'watch';if(idea(s))return idea(s).go?'buy':'wait';
   if(g?parts().some(x=>x.hit&&!x.done):x<=0&&!fails(s).length&&!/open question|bad news/i.test(B.companies.find(c=>c.s===s)?.v||'')&&oldDays(s)<=5)return'buy';return x<=.01&&(g||!fails(s).length)?'near':'wait'}
 const shut_=s=>s!=='GOLD'&&(fails(s).length>0||/open question|bad news/i.test(B.companies.find(c=>c.s===s)?.v||''));

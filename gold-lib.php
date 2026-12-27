@@ -144,7 +144,7 @@ function g_ideas($dir, $now) {                                   // new shares: 
   foreach (g_load("$dir/ideas.json") as $s=>$i) {
     if (isset($i['skip'])) continue; $q = $scan[$s] ?? null; $f = g_fair($i); $base = ['s'=>$s,'n'=>$i['n'],'fair'=>round($f,2),'for'=>$i['for'],'against'=>$i['against'],'src'=>$i['src'],'at'=>$i['at']]; $lh = $fresh && in_array($s, $h['ok'], true);
     if (!$q) { $out[] = $base + ['p'=>null,'day'=>null,'gap'=>null,'ck'=>['halal'=>$lh],'go'=>false]; continue; } $age = g_wd($q['day'], g_pk($now));   // valued, but its daily price is not here yet
-    $ck = ['halal'=>$fresh && in_array($s, $h['ok'], true), 'fresh'=>$age <= 6 && $now - strtotime($i['at']) < 100*86400, 'trend'=>!$q['falling'], 'liquid'=>$q['cr'] >= 1];
+    $ck = ['halal'=>$fresh && in_array($s, $h['ok'], true), 'fresh'=>$age <= 6 && $now - strtotime($i['at']) < 100*86400, 'trend'=>!$q['falling'], 'liquid'=>$q['cr'] >= 1, 'steady'=>!function_exists('j_ok') || j_ok($dir, $s)];
     $out[] = $base + ['p'=>$q['c'],'day'=>$q['day'],'gap'=>round(100*($q['c']/$f-1),1),'ck'=>$ck,'go'=>$q['c'] <= $f && !in_array(false, $ck, true)];
   }
   usort($out, fn($a,$b)=>[$b['go'],$a['gap'] ?? 999] <=> [$a['go'],$b['gap'] ?? 999]); return $out;
@@ -154,7 +154,7 @@ function g_shares($dir, $now) {                                  // tells once w
   foreach ($B['companies'] as $c) {
     $s = $c['s']; $r = $D['read'][$s]; $q = $px[$s] ?? null; if (!$q || g_day($q['at']) <= $r['day'] || $now - strtotime($q['at']) > 5*86400) continue;
     $p = $q['p']; $nm = explode(',', $c['n'])[0]; $m = $mine[$s] ?? null; $bad = array_filter(array_diff_key($r['pass'], ['value'=>1,'fresh'=>1]), fn($z)=>!$z);
-    if ($p <= $r['fair'] && !$bad && !preg_match('/open question|bad news/i', $c['v']) && !$m) $L["$s-buy-".round($r['fair'])] = ["$nm reached its buy price: Rs ".g_n($p), "Its buy price is Rs ".g_n($r['fair'])." or less and its other checks passed at the last study. Tonight's study confirms it."];
+    if ($p <= $r['fair'] && !$bad && !preg_match('/open question|bad news/i', $c['v']) && !$m && (!function_exists('j_ok') || j_ok($dir, $s))) $L["$s-buy-".round($r['fair'])] = ["$nm reached its buy price: Rs ".g_n($p), "Its buy price is Rs ".g_n($r['fair'])." or less and its other checks passed at the last study. Tonight's study confirms it."];
     if ($m && empty($m['sold']) && $D['val'][$s]['kind'] !== 'fund') {
       if ($p >= 1.5*$m['p']) $L["$s-half-".$m['p']] = ["$nm is 50% above what you paid: sell half", "It is Rs ".g_n($p).". You paid Rs ".g_n($m['p'])."."];
       if ($p <= .7*$m['p']) $L["$s-exit-".$m['p']] = ["$nm is 30% below what you paid: sell", "It is Rs ".g_n($p).". You paid Rs ".g_n($m['p']).". The plan is to sell all of it."];
@@ -172,7 +172,7 @@ function g_inputs($dir, $now, $S) {
     'mine'=>(object)array_map(fn($m)=>['p'=>$m['p'],'d'=>$m['d']], array_filter($mine, fn($m)=>empty($m['sold']))),'sold'=>array_keys(array_filter($mine, fn($m)=>!empty($m['sold']))),'typed'=>(object)g_load("$dir/prices.json"),'next'=>[],'intake'=>g_load("$dir/intake.json")];
   $scan = g_load("$dir/scan.json"); $done = g_load("$dir/ideas.json"); $h = g_load("$dir/halal.json"); $K = g_load("$dir/rank.json")['s'] ?? []; uksort($scan, fn($a,$b)=>[$K[$a]['rank'] ?? 9999, -$scan[$a]['cr']] <=> [$K[$b]['rank'] ?? 9999, -$scan[$b]['cr']]); $L = [];   // the strongest first
   $open = fn($s)=>(!$h || in_array($s, $h['ok'], true)) && (!isset($done[$s]) || $now - strtotime($done[$s]['at']) > 75*86400);
-  foreach ($scan as $s=>$q) if (!$q['falling'] && $q['cr'] >= 1 && $open($s)) $L[] = ['s'=>$s] + $q;
+  foreach ($scan as $s=>$q) if (!$q['falling'] && $q['cr'] >= 1 && $open($s) && (!function_exists('j_ok') || j_ok($dir, $s))) $L[] = ['s'=>$s] + $q;
   if (defined('LOOK')) foreach (LOOK as [$s,$n]) if (!isset($scan[$s]) && $open($s)) $L[] = ['s'=>$s,'n'=>$n];   // without prices: value it first, compare later
   $x['next'] = array_slice($L, 0, 3); $x['news'] = [];           // up to three shares to value, and what the papers wrote in the last day
   foreach (g_load("$dir/news.json")['items'] ?? [] as $i) if ($i['at'] > $now-93600 && count($x['news']) < 30) $x['news'][] = ['s'=>implode(' ', $i['s']),'t'=>$i['t'],'u'=>$i['u'],'at'=>g_iso($i['at'])];

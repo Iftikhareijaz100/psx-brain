@@ -142,3 +142,11 @@ The owner asked to keep improving what helps to watch and predict the market.
 - Results opens with the live score against the simple guess (a verdict only after 30 results from 10 days) and one list of every method: works, so-so, no proof.
 - The news judge is now tested: every headline marked good or bad is compared with the price 5 trading days later.
 - Repaired: the market story was sometimes thrown away because it said "200-day" or "of 100"; a finished gold day waited until Monday before it counted.
+
+## 14. Dangerous shares, 27 Dec (Claude Code)
+- Question: can anything about halal shares be seen before it happens? Tested on one year of closes and volume of 160 halal shares (80 busy ones first, then 80 it had not seen). A month was counted from the next close, the first price one could really buy at.
+- Thrown away: better share ranges (the present ones were the best of 12), "buy after a limit up" (+3% in 3 days, but only in shares nobody could buy; gone when only shares traded for Rs 50 lakh a day count), "sell after a limit down" (half of it came from four shares).
+- Kept: danger. A share is dangerous when its own moves are very big (without the move of the whole market, so a panic does not count) or when it hit its daily limit 4 times in 20 days. Of 100 such shares 31 were 20% lower at some point within a month, of the careful ones 8, normal 2, calm 0. The order was the same in both halves of the year and on the unseen shares.
+- It showed a weakness of our own page: the trend picks held BPL and FPRM, and FPRM had hit its limit on 15 of the last 20 days. The 8 strongest shares lost 9.1% in the next month on average, all busy shares 2.5%, the strongest without the dangerous ones 1.7%.
+- One year of prices is little (about 5 real months for the last test), so the mark may only stop a buy. It checks itself every week from now on.
+- Also: Nasdaq refuses this server, so Dawn's business feed took its place; the page build now refuses to write a page whose script cannot run.

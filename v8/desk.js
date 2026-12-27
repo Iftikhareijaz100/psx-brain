@@ -31,7 +31,7 @@ function cardL(s){const k=rk(s),t=trd(s),v=VW(),g=gap(s),V=vol(s),w=fails(s),J=(
   if(t){C.push(['Strong trend',t[0]>.85?1:t[0]>=.5?0:-1,`It did better than ${Math.min(99,h1(t[0]))} of 100 halal shares.`,1]);C.push(['Long trend is up',t[2]?1:-1,`${Math.abs(100*k.a200).toFixed(0)}% ${k.a200>0?'above':'under'} its ${wd('a200')}.`,1])}
   C.push(['Easy to sell again',k.cr>=1?1:k.cr>=.3?0:-1,k.cr>=.1?`Rs ${N(k.cr,1)} ${wd('crore','crore')} are traded on a normal day.`:'Almost nothing is traded.']);
   if(g!=null)C.push(['Fair price',g<=0?1:g<=.1?0:-1,g<=0?'It costs its fair price or less.':`${(100*g).toFixed(1)}% above its buy price.`]);else C.push(['Fair price',0,'Nobody has worked it out yet.']);
-  if(V)C.push(['Calm',V<=.02?1:V<=.03?0:-1,`It moves about ${(100*V).toFixed(1)}% on a normal day.`]);
+  if(rL(s)!=null)C.push(['Calm',[1,1,0,-1][rL(s)],`${rTx(s).split('. ')[0].replace(/\.$/,'')}. ${RN[rL(s)]==='Danger'?'It is one of the dangerous ones now.':''}`]);else if(V)C.push(['Calm',V<=.02?1:V<=.03?0:-1,`It moves about ${(100*V).toFixed(1)}% on a normal day.`]);
   if(v)C.push(['Good time for shares',goodS(v)?1:v.s===2?0:-1,goodS(v)?'The big picture favours halal shares.':v.s===2?'It did, but the newest signs are weaker.':'The big picture does not favour them now.']);
   C.push(['News',j<0?-1:j>0?1:0,!J.length?'Nothing about it in two weeks.':j<0?'The last news was bad for it.':j>0?'The last news was good for it.':`${J.length===1?'One story':J.length+' stories'}, nothing clearly good or bad.`]);return C}
 const CI={1:'<path d="M5 13l4 4L19 7"/>',0:'<path d="M6 12h12"/>','-1':'<path d="M6 6l12 12M18 6L6 18"/>'};

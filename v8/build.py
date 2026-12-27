@@ -1,5 +1,5 @@
 import re,hashlib,json
-R='/home/claude/site/v8/';css=open(R+'page.css').read();js=''.join(open(R+f).read()+'\n' for f in('core.js','fx.js','home.js','extra.js','ask.js','views.js','mind.js','desk.js','trade.js','local.js','chart.js','co.js','vol.js','main.js'));L0=json.load(open(R+'long.json'));js=js.replace('__LONG__',json.dumps(L0,separators=(',',':')))
+R='/home/claude/site/v8/';css=open(R+'page.css').read();js=''.join(open(R+f).read()+'\n' for f in('core.js','fx.js','home.js','extra.js','ask.js','views.js','mind.js','desk.js','trade.js','local.js','chart.js','co.js','vol.js','risk.js','main.js'));L0=json.load(open(R+'long.json'));js=js.replace('__LONG__',json.dumps(L0,separators=(',',':')))
 h=f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="robots" content="noindex"><title>PSX Brain</title><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><link rel="manifest" href="/app.webmanifest"><meta name="theme-color" content="#ffc72c"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
@@ -8,6 +8,12 @@ h=f'''<!DOCTYPE html>
 <script nonce="__NONCE__">
 {js}</script></body></html>
 '''
+# a page that cannot run is never written
+import shutil,subprocess,tempfile
+if shutil.which('node'):
+    with tempfile.NamedTemporaryFile('w',suffix='.js',delete=False) as t:t.write(js)
+    c=subprocess.run(['node','--check',t.name],capture_output=True,text=True)
+    if c.returncode:raise SystemExit('The page script has a fault, nothing was written:\n'+c.stderr[-300:])
 L=h.split('\n');P=[];c='';lim=47000
 # keep the old cuts while they still fit, so a small change touches only a few lines of a few files on the server
 try:cut=[open(R+f'app{i}.html').readline().rstrip('\n') for i in range(2,8)]

@@ -103,8 +103,9 @@ function x_find($dir, $now, $K) {                                 // [rule, shar
   $o = []; $R = g_load("$dir/rank.json")['s'] ?? []; $V = g_load("$dir/view.json"); $ok = ($K['br'] ?? 0) >= X_BR; $fall = [];
   if ($K['day']) foreach ($R as $s=>$x) { if (!empty($x['jump']) || ($x['cr'] ?? 0) < 1 || g_wd($x['day'], $K['day']) > 1 || $x['day'] > $K['day']) continue; $b = array_column(k_share_bars($dir, $s), 1); $n = count($b); if ($n < 60) continue;
     if (($K['w'] ?? 0) < -.0488 && ($f = $b[$n-1]/$b[$n-6]-1) < -.139) $fall[] = ['panic', $s, $b[$n-1], $x['day'], $f]; $t = $V['t'][$s] ?? null;
-    if ($ok && $t && $t[0] > .7 && $t[2]) { $u = $d = []; for ($i = max(1, $n-120); $i < $n; $i++) { $g = $b[$i]-$b[$i-1]; $u[] = max($g, 0); $d[] = max(-$g, 0); } $dd = k_ewm($d, 1/3); if ($dd > 0 && 100-100/(1+k_ewm($u, 1/3)/$dd) < 15) $o[] = ['dip', $s, $b[$n-1], $x['day']]; }
-    if ($ok && isset($V['picks'][$s])) { $o[] = ['trend', $s, $b[$n-1], $x['day']]; $o[] = ['year', $s, $b[$n-1], $x['day']]; } }
+    $fit = $ok && (!function_exists('j_ok') || j_ok($dir, $s));      // no new trade in a dangerous share. The panic plan was tested with all shares and stays as it was
+    if ($fit && $t && $t[0] > .7 && $t[2]) { $u = $d = []; for ($i = max(1, $n-120); $i < $n; $i++) { $g = $b[$i]-$b[$i-1]; $u[] = max($g, 0); $d[] = max(-$g, 0); } $dd = k_ewm($d, 1/3); if ($dd > 0 && 100-100/(1+k_ewm($u, 1/3)/$dd) < 15) $o[] = ['dip', $s, $b[$n-1], $x['day']]; }
+    if ($fit && isset($V['picks'][$s])) { $o[] = ['trend', $s, $b[$n-1], $x['day']]; $o[] = ['year', $s, $b[$n-1], $x['day']]; } }
   usort($fall, fn($a,$b)=>$a[4] <=> $b[4]); foreach ($fall as $f) $o[] = array_slice($f, 0, 4);
   $B = g_load("$dir/bars.json"); $Q = g_load("$dir/quotes.json"); foreach (['BTC','ETH'] as $s) { $q = $Q[$s] ?? null; $b = array_column($B[$s] ?? [], 1); $n = count($b); if (!$q || $now-$q['t'] > 900 || $n < 120) continue; $d = gmdate('Y-m-d', $now);
     if ($b[$n-1] >= max(array_slice($b, -20))) $o[] = ['chigh', $s, $q['p'], $d]; if ($b[$n-1] > array_sum(array_slice($b, -100))/100 && $b[$n-1] > $b[$n-91]) $o[] = ['cup', $s, $q['p'], $d];
