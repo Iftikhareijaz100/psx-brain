@@ -22,7 +22,7 @@ Rejected: mouse-controlled brain, no-scroll layout, gold bar chart, glowing AI c
 - `gold-watch.php` minute timer entry; `gold-lib.php` core; `gold-feed/shares/markets/news/local` data; `gold-brain/mind/learn/scout/desk` thinking; `gold-trade.php` quick/short/medium/long predictions; `gold-chart.php` the chart reader (26 patterns, support, resistance, trend, its own test and record); `gold-co.php` the company check (profit, debt, dividends: checks every number the evening study brings, chooses which companies it reads next, facts only); `gold-vol.php` (how big the next move will be, the simple guess every prediction must beat, and the check of the news judge); `gold-risk.php` (dangerous halal shares: it may stop a buy, never makes one); `gold-ai.php`, `gold-sbp.php` optional keys.
 - `public/index.php` the whole web app server side, `sw.js`, icons, font.
 - `v8/` page source. `python3 v8/build.py` writes `v8/app.html` to `app7.html` (each under 64 KB).
-- `t_*.php` server tests, `v8/t8.py` page test (267 checks), `v8/t8s.py N/3` every page on 14 screen sizes (42 checks in all). `v2 v3 watch testdata` are test data only.
+- `t_*.php` server tests, `v8/t8.py` page test (268 checks), `v8/t8s.py N/3` every page on 14 screen sizes (42 checks in all). `v2 v3 watch testdata` are test data only.
 
 - `engine/` decision engine used by the scheduled runs. `research/` scripts behind the findings (their data is not included). `research/patterns.php FOLDER` makes `v3/chart-long.json`, the long test of the chart patterns (only counts and averages; on the server it is `gold-watch-data/chart-long.json`). `research/ranges.py` and `research/ranges_check.php` are the tests behind `gold-vol.php`, `research/risk.py` the one behind `gold-risk.php`.
 
