@@ -115,12 +115,22 @@ function b_targets($dir, $S, $P, $now) {
 }
 
 /* ---------- safety ---------- */
-function b_backup($dir, $now) {
-  $d = g_pk($now); if (is_dir("$dir/backup/$d")) return ''; @mkdir("$dir/backup", 0700); if (!@mkdir("$dir/backup/$d", 0700)) return ''; $n = 0;
-  foreach (['plan','state','brain','alerts','mine','prices','closes','ideas','targets','auth','subs','vapid','feed','halal','rupee','calls','record','score','bars'] as $f) if (is_file("$dir/$f.json") && copy("$dir/$f.json", "$dir/backup/$d/$f.json")) $n++;
+const B_NOT = ['rank','scan','hr','cot','names','history','reach','model','boot','chart-long'];      // read again from outside or part of the program, so not copied
+const B_REC = ['calls','record','score','xcalls','xrecord','xt','xtrades','autopsy','practice','learn','lessons','fund','views','judged','week','scout','local','chart-log','mine','targets','alerts','closes'];      // what can never be read again from outside
+function b_ok($f) { return is_file($f) && filesize($f) > 1 && is_array(json_decode((string)file_get_contents($f), true)); }
+function b_backup($dir, $now) {                                  // once a day a copy of everything; kept for 7 days, and the first of each month for a year
+  $d = g_pk($now); $to = "$dir/backup/$d"; @mkdir("$dir/backup", 0700); $n = $bad = 0;
+  if (is_dir($to)) { if ($now-filemtime($to) < 3600 || !array_filter(B_REC, fn($k)=>b_ok("$dir/$k.json") && !is_file("$to/$k.json"))) return ''; } elseif (!@mkdir($to, 0700)) return '';      // a copy with a record missing is made again after an hour
+  foreach (glob("$dir/*.json") ?: [] as $f) { $k = basename($f, '.json'); if (in_array($k, B_NOT, true) || str_contains($k, '.') || !b_ok($f)) continue; if (copy($f, "$dir/backup/$d/$k.json") && filesize("$dir/backup/$d/$k.json") === filesize($f)) { @chmod("$dir/backup/$d/$k.json", 0600); $n++; } else $bad++; }
   if (is_file("$dir/chain.txt")) copy("$dir/chain.txt", "$dir/backup/$d/chain.txt.json");
-  $L = array_values(array_filter(scandir("$dir/backup"), fn($x)=>preg_match('/^\d{4}-\d\d-\d\d$/', $x))); foreach (array_slice($L, 0, -7) as $o) { array_map('unlink', glob("$dir/backup/$o/*.json")); @rmdir("$dir/backup/$o"); }
-  b_say('safe', "Saved a safety copy of everything ($n files)"); return '';
+  touch($to, $now); $old = array_values(array_filter(scandir("$dir/backup"), fn($x)=>preg_match('/^\d{4}-\d\d-\d\d$/', $x))); $first = []; foreach ($old as $o) $first[substr($o, 0, 7)] ??= $o; $keep = array_flip(array_merge(array_slice($old, -7), array_slice(array_values($first), -12)));
+  foreach ($old as $o) if (!isset($keep[$o])) { array_map('unlink', glob("$dir/backup/$o/*.json")); @rmdir("$dir/backup/$o"); }
+  $z = "$dir/backup/long.json.gz"; if (is_dir("$dir/shl") && $now-(int)@filemtime($z) > 6.5*86400) { $A = []; foreach (glob("$dir/shl/*.json") ?: [] as $f) $A[basename($f, '.json')] = g_load($f); if ($A && file_put_contents("$z.new", gzencode(json_encode($A), 6)) > 20) { if (is_file($z)) rename($z, "$dir/backup/long.old.json.gz"); rename("$z.new", $z); @chmod($z, 0600); touch($z, $now); } }      // the long price memory, once a week
+  if ($bad) b_say('fault', "The safety copy missed $bad files. The disk may be full"); b_say('safe', "Saved a safety copy of everything ($n files)"); return '';
+}
+function b_mend($dir, $now) {                                    // a record that was lost or cannot be read comes back from the newest good copy
+  $L = null; $m = []; foreach (B_REC as $k) { $f = "$dir/$k.json"; if (b_ok($f)) continue; $L ??= array_reverse(array_values(array_filter(is_dir("$dir/backup") ? scandir("$dir/backup") : [], fn($x)=>preg_match('/^\d{4}-\d\d-\d\d$/', $x)))); foreach ($L as $d) if (b_ok("$dir/backup/$d/$k.json")) { if (is_file($f)) @rename($f, "$f.broken"); if (copy("$dir/backup/$d/$k.json", "$f.tmp") && rename("$f.tmp", $f)) { @chmod($f, 0600); $m[] = $k; } break; } }
+  if ($m) b_say('safe', 'Put back from the safety copy: '.implode(', ', $m)); return '';
 }
 function b_self($dir, $now, $get) {                              // is your page still opening for you
   $X = g_load("$dir/self.json"); if ($now-($X['at'] ?? 0) < (($X['bad'] ?? 0) ? 1200 : 6*3600)) return ''; $ok = str_contains($get('https://'.HOST.'/'), 'PSX Brain'); $X = ['at'=>$now,'bad'=>$ok ? 0 : ($X['bad'] ?? 0)+1]; g_save("$dir/self.json", $X);

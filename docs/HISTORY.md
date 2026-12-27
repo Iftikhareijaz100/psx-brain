@@ -112,3 +112,13 @@ The owner said the moving brain on the home page sits on the words and asked for
 - Trades opens on the length that says Yes. The pretend account now says that it is not a buy signal.
 - Found and fixed on the way: the first version of the fade shared a name with the Tools switch and flashed as a grey pill. A test now covers it.
 - Weak points seen in the check: 12 finished predictions, all bitcoin and ether, 12 inside the range, 0 of 1 direction right. Price ranges missed by 0.70% on average against 0.63% for simply saying "no change". The backup skips several record files. World news from GDELT has never loaded.
+
+## 11. Chart reader and repairs, 27 Dec (Claude Code)
+The owner said yes to: chart patterns tested on old prices, a better safety copy, trade types only from what passes, company analysis last, and "fix all the problems".
+- Built `gold-chart.php`: trend, support, resistance, speed (RSI) and 26 classic patterns. It never looks at later prices. Every new pattern is written down and checked 20 trading days later (`chart-log.json`).
+- To pass, a pattern needs at least 30 cases on 10 separate dates, a result that is very unlikely to be luck (t of 3.5, because 78 things are tried), the same sign in both halves of the history, and more than the costs.
+- Result: 0 of 26 passed on gold (2,705 days), on 53 coins (129,618 days, dead coins included) and on one year of halal shares. The nearest was the triangle broken downward on coins (t 3.1). Gold data between 1989 and 2020 was not reachable, so the gold test has a gap.
+- So no trade rule was changed. The four trade types keep the rules that had passed before.
+- The safety copy had missed the prediction record and other records. It is complete now and was made again the same day.
+- World news: the GDELT index never answers this web host (connection timed out, also with 12 seconds). The Nasdaq feed stopped too. They were replaced by, or joined by, the open feeds of CNBC, MarketWatch, Mining.com and Investing.com. The state of each feed is in `world-news.json`.
+- The share chart in the pop-up was empty on phones. Fixed.

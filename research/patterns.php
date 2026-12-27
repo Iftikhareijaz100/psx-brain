@@ -1,0 +1,13 @@
+<?php
+/* Makes v3/chart-long.json: tests every chart pattern of gold-chart.php on long price histories. Only counts and averages are kept, no prices.
+   php research/patterns.php <folder>   with one file per market, NAMEUSDT_1d.json = [[time, open, high, low, close, volume], ...], PAXG is gold.
+   27 Dec 2026: from Binance's public data store (data.binance.vision), gold token since 2020 and coins since 2017, failed ones included.
+   GOLD85USDT_1d.json = the daily gold price of 1985 to March 1989 that comes with the R package "forecast" (one typing mistake in it, 593.70 dollars, taken out). */
+define('GOLD', 1); require __DIR__.'/../gold-chart.php'; ini_set('memory_limit', '2G'); $A = ['gold'=>[], 'coin'=>[]];
+foreach (glob(rtrim($argv[1], '/').'/*_1d.json') as $f) { $n = basename($f, 'USDT_1d.json'); $b = json_decode(file_get_contents($f), true); $g = $n === 'PAXG' || str_starts_with($n, 'GOLD'); if ($g) $b = array_values(array_filter($b, fn($x)=>gmdate('N', $x[0]) < 6)); $o = []; $p = [];
+  foreach ($b as $i=>$x) { if ($i && ($x[0]-$b[$i-1][0] > 10*86400 || abs(log($x[4]/$b[$i-1][4])) > 1.5)) { $o[] = $p; $p = []; } $p[] = $x; } $o[] = $p;      // a pause or a new coin under an old name starts a new line
+  foreach ($o as $i=>$p) if (count($p) > 250) $A[$g ? 'gold' : 'coin'][$n.($i ?: '')] = [array_map(fn($x)=>gmdate('Y-m-d', $x[0]), $p), array_map('floatval', array_column($p, 4)), $g ? [] : array_map(fn($x)=>$x[4]*$x[5], $p)]; }
+$O = ['about'=>[]]; foreach (['gold'=>.03, 'coin'=>.008] as $m=>$cost) { $d = array_merge(...array_map(fn($z)=>[$z[0][0], end($z[0])], array_values($A[$m]))); $O['about'][$m] = ['from'=>substr(min($d), 0, 4), 'to'=>substr(max($d), 0, 4), 'c'=>count($A[$m]), 'n'=>array_sum(array_map(fn($z)=>count($z[0]), $A[$m])), 'txt'=>$m === 'gold' ? implode(' and ', array_map(fn($z)=>substr($z[0][0], 0, 4).' to '.substr(end($z[0]), 0, 4), array_values($A[$m]))) : substr(min($d), 0, 4).' to '.substr(max($d), 0, 4)]; $O[$m] = p_test($A[$m], $cost);
+  foreach ($O[$m] as $k=>$H) foreach ($H as $h=>$z) if ($z['n'] >= 20) printf("%-5s %-5s %3d  n %4d  win %.2f any %.2f  avg %+.3f edge %+.4f t %+.1f %s\n", $m, $k, $h, $z['n'], $z['win'], $z['any'], $z['avg'], $z['edge'], $z['t'], $z['ok'] ? 'PASS' : ''); }
+foreach (['gold','coin'] as $m) foreach ($O[$m] as $k=>$H) $O[$m][$k] = array_map(fn($h)=>isset($H[$h]) ? [$H[$h]['n'], round($H[$h]['win'], 2), round($H[$h]['any'], 2), round($H[$h]['avg'], 3), round($H[$h]['edge'], 3), round($H[$h]['t'], 1), $H[$h]['ok'] ? 1 : 0] : [], P_H);
+file_put_contents(__DIR__.'/../v3/chart-long.json', json_encode($O)); echo json_encode($O['about']), ' ', filesize(__DIR__.'/../v3/chart-long.json'), " bytes\n";
