@@ -31,5 +31,5 @@ unlink("$d/calls.json"); file_put_contents("$d/fund.json", '{"x":"fu'); b_mend($
 unlink("$b/fund.json"); touch($b, $now); b_backup($d, $now+600); $a = is_file("$b/fund.json"); b_backup($d, $now+4000); $t('a copy with a record missing is made again after an hour', !$a && is_file("$b/fund.json"));
 for ($i = 1; $i <= 70; $i++) b_backup($d, $now+$i*86400); $L = array_values(array_filter(scandir("$d/backup"), fn($x)=>preg_match('/^\d{4}-\d\d-\d\d$/', $x))); $t('7 days and the first of each month stay: '.count($L), count($L) <= 7+3 && in_array('2026-06-01', $L, true) && in_array('2026-07-01', $L, true) && in_array(g_pk($now+70*86400), $L, true));
 /* world news keeps the reason when it fails */
-$d = $mk(); e_news($d, $now, fn($u, $x)=>[0, '', '', 'Connection timed out']); $t('the reason is kept', g_load("$d/world-news.json")['f']['cnbc']['why'] === 'Connection timed out' && g_load("$d/world-news.json")['f']['cnbc']['bad'] === 1);
+$d = $mk(); e_news($d, $now, fn($u, $x)=>[0, '', '', 'Connection timed out']); $t('the reason is kept', g_load("$d/world-news.json")['f']['inv']['why'] === 'Connection timed out' && g_load("$d/world-news.json")['f']['inv']['bad'] === 1);
 echo "$ok passed, $bad failed\n";

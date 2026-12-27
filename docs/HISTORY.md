@@ -120,5 +120,6 @@ The owner said yes to: chart patterns tested on old prices, a better safety copy
 - Result: 0 of 26 passed on gold (2,705 days), on 53 coins (129,618 days, dead coins included) and on one year of halal shares. The nearest was the triangle broken downward on coins (t 3.1). Gold data between 1989 and 2020 was not reachable, so the gold test has a gap.
 - So no trade rule was changed. The four trade types keep the rules that had passed before.
 - The safety copy had missed the prediction record and other records. It is complete now and was made again the same day.
-- World news: the GDELT index never answers this web host (connection timed out, also with 12 seconds). The Nasdaq feed stopped too. They were replaced by, or joined by, the open feeds of CNBC, MarketWatch, Mining.com and Investing.com. The state of each feed is in `world-news.json`.
+- World news: the GDELT index never answers this web host (connection timed out, also with 12 seconds). The Nasdaq feed stopped too. CNBC, Mining.com and FXStreet refuse the reader too (403), and we do not disguise it. World gold news now comes from the open feeds of Investing.com, MarketWatch and the Wall Street Journal (all three answered on 27 Dec, a Sunday; no story about the gold price yet), and from Business Recorder, which prints the Reuters gold stories. The state of each feed is in `world-news.json`.
 - The share chart in the pop-up was empty on phones. Fixed.
+- The first weekly test on the server agreed: 108 busy halal shares, 248 days, 0 of 26 passed.
