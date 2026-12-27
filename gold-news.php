@@ -1,7 +1,7 @@
 <?php
 /* Headlines about gold and the shares, from the newspapers' own public RSS feeds, once an hour. Keeps the headline, its link and its source, nothing else. */
 if (!defined('GOLD')) { http_response_code(404); exit; }
-const FEEDS = [['Business Recorder','https://www.brecorder.com/feeds/latest-news'],['Business Recorder','https://www.brecorder.com/feeds/markets'],['Express Tribune','https://tribune.com.pk/feed/business'],['The News','https://www.thenews.com.pk/rss/1/4'],['Dawn','https://www.dawn.com/feeds/business-finance']];      // Nasdaq refuses this server
+const FEEDS = [['Business Recorder','https://www.brecorder.com/feeds/latest-news'],['Business Recorder','https://www.brecorder.com/feeds/markets'],['Express Tribune','https://tribune.com.pk/feed/business'],['The News','https://www.thenews.com.pk/rss/1/4']];      // Nasdaq and Dawn refuse this server
 const WORDS = [                                                  // full names anywhere near the top of the story; short codes only in the headline
   'GOLD'=>['\b(gold|bullion)\b(?![ -](medal|cup|standard|card|loan|award|smuggl|heist|theft))',''],
   'FFC'=>['\bfauji fertili[sz]er\b(?! bin)','FFC'],'MEBL'=>['\bmeezan bank\b','MEBL'],'GHNI'=>['\bghandhara industries\b','GHNI'],'ILP'=>['\binterloop\b','ILP'],'MARI'=>['\bmari (petroleum|energies|gas)\b','MARI'],
