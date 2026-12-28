@@ -232,3 +232,14 @@ The owner asked what others sell and said "Build all four": one brain that does 
 - **Page:** a new page "AI team" (`v8/team.js`, `v8/team.css`, `app9.html`), a new team part on Home, scores under Shares and on every share, money flow under Crypto, all of it in search and Ask.
 - Found on the first live talk: the number guard read a list of prices as one long number, so every answer of the AI that named a buy price was thrown away, also in the market stories since 26 Dec. Fixed in `gold-mind.php`.
 - Live since 28 Dec, 2:18 PM in Pakistan. First team marks: 4 January. First score check: about 27 January.
+
+## 21. The redesign, 28 Dec (Claude Code)
+The owner: too many glitches, redesign the front end completely, easy to understand, less text, professional motion while scrolling and on the mouse, and show the new brains well. The colours stay yellow, black and white; the brain is not controlled by the mouse (rejected before).
+- **What was wrong,** seen in pictures taken while scrolling with motion on: the bar slid over the page and covered the gold price; headings, bars and the gold drawing stopped half finished because they hung on the scroll position; the first screen shrank under the price strip; on laptops lower than about 700 pixels the yellow marker of the menu stood between two buttons; the ring under "It learns" always showed a quarter, whatever the real number; seven small buttons in the phone menu; pages of 6 to 12 screens.
+- **New frame** (`v8/next.js`, `v8/next.css`, `app10.html`): the answer first, below it a few tabs. Which part stands under which tab is one list, `NXG`. A part is found by its `data-n` name; a part without a name goes with the one before it. `nxTo(name)` opens the tab of a part, `nxGo(tab)` a tab. The parts themselves are the old ones, so their checks still hold.
+- **Home:** answer, brain, prices and the day on one screen, with four tiles (AI team, closest to its buy price, gold in a week, brain score). 8.8 screens became about 3 on a laptop, 12 became about 5 on a phone.
+- **AI team:** a drawing of who feeds whom, with a dot running only where something was really said, and a pulse on the voice that is about to speak.
+- **Less text:** a long text shows its first sentence, "More" opens the rest and it stays open. The ruling of the scholars on coins is never folded.
+- **Motion:** parts rise while you scroll, headings come in word by word, drawings play once to their end. With the mouse: a soft light on the cards, tiles tilt up to 3.5 degrees, buttons lean a few pixels. 60 frames a second in the test. Who asked his device for less motion gets none.
+- **Phone:** five buttons; Ask is on top, Results and Mine are under More.
+- Under More: "Show every part on one page" switches the tabs off (`c-nxall`). `t8.py` and `t8s.py` run with it, so they see every part; `v8/t8n.py` tests the tabs, the phone menu and the motion.

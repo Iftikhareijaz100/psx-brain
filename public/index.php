@@ -101,7 +101,7 @@ if ($a !== '') {
   out(['error'=>'unknown'], 404);
 }
 header('Content-Type: text/html; charset=utf-8');
-if ($in) { $t = (string)@file_get_contents("$dir/app.html"); if ($t === '') { http_response_code(503); exit('Setting up.'); } foreach ([2,3,4,5,8,9,6,7] as $z) $t .= (string)@file_get_contents("$dir/app$z.html"); send(str_replace('__NONCE__', $nonce, $t)); }
+if ($in) { $t = (string)@file_get_contents("$dir/app.html"); if ($t === '') { http_response_code(503); exit('Setting up.'); } foreach ([2,3,4,5,8,9,10,6,7] as $z) $t .= (string)@file_get_contents("$dir/app$z.html"); send(str_replace('__NONCE__', $nonce, $t)); }
 $set = (string)($_GET['setup'] ?? $_POST['setup'] ?? ''); $first = $set !== '' && !isset($A['pass']); $e = fn($z)=>htmlspecialchars($z, ENT_QUOTES);
 ?><!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>PSX Brain</title><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><link rel="manifest" href="/app.webmanifest"><meta name="theme-color" content="#ffc72c">
