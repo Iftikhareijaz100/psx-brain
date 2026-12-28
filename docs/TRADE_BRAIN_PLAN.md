@@ -1,6 +1,6 @@
 # The trade brain: plan (27 Dec 2026)
 
-**Status: the owner chose option B on 27 Dec ("Both"). Built for coins and live the same day, see `docs/HISTORY.md`, section 17.** Big moves (part 4): coins are new; gold, the rupee, a falling KSE-100 and owned shares (heavy selling, limits, danger, news) already had their alerts. Still open: the second opinion (part 5) gets a vote only after about 50 finished trades.
+**Status: the owner chose option B on 27 Dec ("Both"). Built for coins and live the same day, see `docs/HISTORY.md`, section 17. A third plan and a repaired crash plan on 28 Dec: section 19.** Big moves (part 4): coins are new; gold, the rupee, a falling KSE-100 and owned shares (heavy selling, limits, danger, news) already had their alerts. Still open: the second opinion (part 5) gets a vote only after about 50 finished trades.
 
 ## Goal
 Do the work of an experienced trader for the owner: watch everything all day, find trades with big moves, say exactly when to buy and when to sell, follow each trade to its end, and learn from every loss. Simple enough to follow without trading knowledge.

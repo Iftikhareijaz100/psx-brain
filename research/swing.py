@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Bigger trades of days to weeks on coins: which plans really worked. python3 research/swing.py FOLDER [FUNDING_FOLDER]
+"""The first test of the bigger trades, 27 Dec. It used 52 coins; research/finder.py uses all of them and has the plans as they are now.
+Bigger trades of days to weeks on coins: which plans really worked. python3 research/swing.py FOLDER [FUNDING_FOLDER]
 FOLDER holds NAMEUSDT_1d.json = [[time, open, high, low, close, volume], ...] (Binance's public data store, 52 coins since 2017, dead ones too). FUNDING_FOLDER: NAMEUSDT_fund.json = [[time, rate], ...].
 Bought at the next day's opening price. Costs .4% a trade on the spot market, .15% and the real funding fee with futures. Until June 2022 chooses, from July 2022 on must agree.
 Which coins were the biggest is taken from the 60 days before each trade, never from today's list. 27 Dec 2026:
