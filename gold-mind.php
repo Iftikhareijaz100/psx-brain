@@ -75,9 +75,10 @@ function d_cot($dir, $now, $get = 'b_get') {
 }
 
 /* every number the model writes must be in the facts it was given */
-function m_nums($t) { $t = preg_replace('/\b(200|100|50)[- ]day\b|\b(of|in|out of) (every )?100\b/i', '', $t); preg_match_all('/(?<![\w.])\d[\d,]*(?:\.\d+)?/u', str_replace(["\u{00A0}","\u{202F}"], '', $t), $m); return array_map(fn($x)=>(float)str_replace(',', '', rtrim($x, ',')), $m[0]); }
+function m_nums($t) { $t = preg_replace('/\b(200|100|50)[- ]day\b|\b(of|in|out of) (every )?100\b/i', '', $t); preg_match_all('/(?<![\w.])(?:\d{1,3}(?:,\d{2,3})*,\d{3}(?!\d)|\d+)(?:\.\d+)?/u', str_replace(["\u{00A0}","\u{202F}"], '', $t), $m); return array_map(fn($x)=>(float)str_replace(',', '', rtrim($x, ',')), $m[0]); }
 function m_check($text, $facts) {
-  if (preg_match('/\b(guarantee\w*|risk[- ]free|sure profit|cannot lose|100% (safe|sure))\b/i', $text)) return 'a promise'; static $c = []; $k = md5($facts); $F = $c[$k] ??= array_unique(m_nums($facts));
+  if (preg_match('/\b(guarantee\w*|risk[- ]free|sure profit|cannot lose|100% (safe|sure))\b/i', $text)) return 'a promise'; static $c = []; $k = md5($facts); if (!isset($c[$k])) { $z = m_nums($facts); $j = json_decode($facts, true); if (is_array($j)) array_walk_recursive($j, function ($v) use (&$z) { if (is_int($v) || is_float($v)) $z[] = abs((float)$v); }); $c[$k] = array_unique($z); } $F = $c[$k];      // the numbers of a list are read one by one, not as one long number
+ 
   foreach (array_unique(m_nums($text)) as $n) { if ($n <= 12 && floor($n) == $n) continue; if ($n >= 2020 && $n <= 2032 && floor($n) == $n) continue; $ok = false; foreach ($F as $f) if (abs($n-$f) <= max(.051, abs($f)*.004) || abs($n*1000-$f) <= abs($f)*.004 || abs($n*1e5-$f) <= abs($f)*.004 || abs($n-(100-$f)) < .051) { $ok = true; break; } if (!$ok) return "the number $n"; }
   return '';
 }
