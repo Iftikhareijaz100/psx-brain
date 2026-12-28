@@ -4,7 +4,7 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const 
 function cup(el){const n=+el.dataset.cu,f=x=>N(x,0);if(calm||!(n>0)){el.textContent=f(n);return}const t0=performance.now(),k=t=>{if(!el.isConnected)return;const x=Math.min(1,(t-t0)/1100);el.textContent=f(Math.round(n*(1-(1-x)**4)));if(x<1)requestAnimationFrame(k)};requestAnimationFrame(k)}
 const sKey=e=>e.closest('[data-n]')?.dataset.n||'',seen=()=>{const o={};$$('.rv',V).forEach(e=>(o[sKey(e)]??=[]).push(e.classList.contains('in')));return o};
 function mot(was){FXL=$$('[data-fx]',V).map(e=>[e,FN[e.dataset.fx](e)]).filter(x=>x[1]);const c={};$$('.rv',V).forEach(e=>{const k=sKey(e),i=c[k]=(c[k]??-1)+1;if(calm||was?.[k]?.[i]){e.classList.add('in','now');if(e.dataset.cu)e.textContent=N(+e.dataset.cu,0)}else io.observe(e)});dots();fxStep()}
-function fxStep(){fxQ=0;const y=scrollY,H=innerHeight;fxV=y-fxY;fxY=y;dotS();const R=FXL.map(x=>x[0].getBoundingClientRect());FXL.forEach(([e,f],i)=>{const r=R[i];if(r.bottom>-H*.3&&r.top<H*1.3)f(r,H)});$('#dots')?.classList.toggle('on',y>H*.6)}
+function fxStep(){fxQ=0;const y=scrollY,H=innerHeight;fxV=y-fxY;fxY=y;dotS();const R=FXL.map(x=>x[0].getBoundingClientRect());FXL.forEach(([e,f],i)=>{const r=R[i];if(r.bottom>-H*.3&&r.top<H*1.3)f(r,H)});$('#bar')?.classList.toggle('on',y>H*.3)}
 const fxGo=()=>{if(!fxQ)fxQ=requestAnimationFrame(fxStep)};addEventListener('scroll',fxGo,{passive:true});addEventListener('resize',fxGo);
 const FN={
 /* the first screen stays, shrinks and lets the next part slide over it */

@@ -11,7 +11,7 @@ h=f'''<!DOCTYPE html>
 # a page that cannot run is never written
 import shutil,subprocess,tempfile
 if shutil.which('node'):
-    with tempfile.NamedTemporaryFile('w',suffix='.js',delete=False) as t:t.write(js+open(R+'candle.js').read()+open(R+'swing.js').read())
+    with tempfile.NamedTemporaryFile('w',suffix='.js',delete=False) as t:t.write(js+open(R+'candle.js').read()+open(R+'swing.js').read()+open(R+'ui.js').read())
     c=subprocess.run(['node','--check',t.name],capture_output=True,text=True)
     if c.returncode:raise SystemExit('The page script has a fault, nothing was written:\n'+c.stderr[-300:])
 L=h.split('\n');P=[];c='';lim=47000
@@ -29,6 +29,6 @@ if not P or max(len(p.encode()) for p in P)>60000:
         c+=l+'\n'
     P.append(c)
 for i,p in enumerate(P):open(R+f'app{i+1 if i else ""}.html','w').write(p)
-open(R+'app8.html','w').write(open(R+'candle.js').read()+open(R+'swing.js').read())      # index.php reads 1 2 3 4 5 8 6 7, so the other files keep their cuts
+open(R+'app8.html','w').write(open(R+'candle.js').read()+open(R+'swing.js').read()+open(R+'ui.js').read())      # index.php reads 1 2 3 4 5 8 6 7, so the other files keep their cuts
 print(len(h.encode()),[len(p.encode()) for p in P],'candles',os.path.getsize(R+'app8.html'))
 assert len(P)==7 and P[5].startswith('let TD=')
