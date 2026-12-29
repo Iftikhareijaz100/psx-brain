@@ -11,7 +11,7 @@ h=f'''<!DOCTYPE html>
 # a page that cannot run is never written
 import shutil,subprocess,tempfile
 TJ=open(R+'team.js').read().replace('__TEAMCSS__',open(R+'team.css').read().replace('\n',''))
-PJ=open(R+'past.js').read().replace('__PASTCSS__',open(R+'past.css').read().replace('\n',''))      # the past, the links, the crash test, the keeper
+PJ=open(R+'past.js').read().replace('__PASTCSS__',open(R+'past.css').read().replace('\n',''))+open(R+'board.js').read().replace('__BOARDCSS__',open(R+'board.css').read().replace('\n',''))      # the past, the links, the crash test, the keeper
 NJ=open(R+'next.js').read().replace('__NEXTCSS__',open(R+'next.css').read().replace('\n',''))
 if shutil.which('node'):
     with tempfile.NamedTemporaryFile('w',suffix='.js',delete=False) as t:t.write(js+open(R+'candle.js').read()+open(R+'swing.js').read()+open(R+'ui.js').read()+TJ+PJ+NJ)

@@ -1,11 +1,11 @@
 /* ---------- the frame of every page: the answer first, then a few tabs instead of one endless page. Motion always plays to its end, nothing stops half way ---------- */
 document.head.insertAdjacentHTML('beforeend',`<style>__NEXTCSS__</style>`);
-const NXG={home:[['Today',['New','Team','Shares','Chances']],['The story',['Story','News']],['Waiting for gold',['Wait or buy','Rates']],['This week',['Week']]],
+const NXG={home:[['Today',['Ideas','New','Team','Shares','Chances']],['The story',['Story','News']],['Waiting for gold',['Wait or buy','Rates']],['This week',['Week']]],
 'mk/GOLD':[['Best prices',['Best price','Odds']],['Waiting',['Waiting']],['Since 1971',['History']],['Candles',['Time lengths']],['Official rates',['Rates']]],
 'mk/SILVER':[['Best prices',['Best price']],['Official rates',['Rates']]],
 'mk/BTC':[['Best prices',['Best price']],['Money flow',['Money flow']],['Candles',['Time lengths']],['News',['Coin news']]],
 'mk/PSX':[['Map',['Map']],['Scores',['Scores']],['Trends',['Trends']],['Danger',['Danger']],['Companies',['Companies']],['Signs',['Shapes','Unusual']],['Whole market',['Market','Groups']]],
-tr:[['Closest',['Closest']],['Plans',['Coin trades','Plan']],['Practice',['Practice','Finished','Futures']],['Lessons',['Lessons']]],
+tr:[['Ideas',['Ideas']],['Closest',['Closest']],['Plans',['Coin trades','Plan']],['Practice',['Practice','Finished','Futures']],['Lessons',['Idea record','Lessons']]],
 team:[['The talk',['The talk']],['Brains',['Brains']],['Scores',['Scores']],['Money flow',['Money flow','Links']],['Test my idea',['Test my idea','Crash test']],['Keeper',['Keeper']]],
 res:[['Does it work?',['Score']],['Learning',['Learning']],['Test accounts',['Accounts','Since 2005']],['Big calls',['Big calls']]]};
 const nxT={},nxO=new Set(),nxK=()=>tab==='mk'?'mk/'+mk:tab,nxA=()=>!!store.get('nxall',0),nxB=()=>innerWidth<900?52:64;let nxS=[];
