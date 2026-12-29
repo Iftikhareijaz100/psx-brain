@@ -19,3 +19,13 @@ def up(mode='new',port=8142):
     if mode=='live' and os.path.exists('/tmp/live/scout.json'):shutil.copy('/tmp/live/scout.json',e0.D+'scout.json')
     subprocess.run(['php',R+'v8/seed2.php',e0.D[:-1],mode])
     return p,now
+
+from playwright.sync_api import Page,Locator
+for _c in (Page,Locator):
+    for _f in ('inner_text','text_content','all_inner_texts','all_text_contents'):
+        if hasattr(_c,_f):
+            def _w(o):
+                def g(*a,**k):
+                    r=o(*a,**k);return [x.replace('\xa0',' ') for x in r] if isinstance(r,list) else r.replace('\xa0',' ') if isinstance(r,str) else r
+                return g
+            setattr(_c,_f,_w(getattr(_c,_f)))

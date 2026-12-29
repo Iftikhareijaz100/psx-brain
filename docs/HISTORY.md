@@ -278,3 +278,9 @@ The owner said: the prediction beside each market confuses him, the page is not 
 - **Mistakes found:** two styles with a name that existed already; the answer was put in after the chart was drawn, so the chart shrank; a share that is hardly traded had no odds and no prices (now it has).
 - **Live:** the evening study of 29 Dec arrived at 17:45 with 3 ideas and the results of two companies (HUBC, MEBL). MTL was refused, its figures were not in two allowed sources.
 - Tests: `t_big.php` 15, `t_team.php` 32, `t8.py` 329, `t8n.py` 126.
+
+## 25. Faults on the page, 29 Dec, evening (Claude Code)
+The owner sent two pictures: "Safety limit" stood on top of the next heading, and a bar covered the words in a tile on Home. He asked to find the others too.
+- **Why it happened:** the row had the class `x`, and `x` is also the round close button of every pop-up. Now the kind of a row is `data-k`. A class of one or two letters must never be used as a second class.
+- **How the others were found:** a script opened every page, tab, share and pop-up in three sizes (his laptop is about 1280 by 593 inside the browser) and looked for text on text, a bar on text, cut words and doubled class names. Then the pictures were looked at one by one.
+- **Repaired:** the tile on Home; the decision of the AI team in its tile (the word was cut, now it comes first); "Rs" and its number no longer stand on two lines (`nbR` in `v8/next.js`, the tests read this space as a normal one, see `env8.py`); on low screens the end of the yellow side could not be reached while the black side was scrolled (`anT`); the dark list "Where a big move is likely" had unreadable grey headings; cut names and crowded numbers on the market map; the button under the ruling on coins; "two tested plans" is three; phone: the market buttons fit, the Ethereum button stays inside, the table heading has two lines.

@@ -8,7 +8,7 @@
 #bar{height:var(--bt);background:#000;border:0;transform:none!important;visibility:visible;padding:0 var(--g) 0 0;gap:8px}#bar::before{display:none}#dots{gap:2px}#dots button{height:42px;padding:0 17px;border-radius:21px;font-size:15px;color:#c9c9c9}#dots [aria-selected=true]{background:var(--y);color:#000}.bsr{display:flex;align-items:center;gap:10px;height:42px;padding:0 14px;border-radius:21px;background:var(--ink2);color:#d6d6d6;font-weight:550;font-size:15px;flex:none;transition:background .18s}.bsr svg{width:19px;height:19px}.bsr kbd{font:600 13px Archivo,sans-serif;color:#a9a9a9;margin-left:14px}#bar .bak{display:none}#bar.one .bsr{margin-left:auto}.bsp{position:absolute;left:0;right:var(--g);bottom:3px;height:2px;border-radius:2px;overflow:hidden;opacity:0;transition:opacity .3s}.bsp::after{content:"";display:block;height:100%;background:var(--y);transform:scaleX(var(--sp,0));transform-origin:left}#bar.on .bsp{opacity:1}
 nav .rt{display:none}nav{padding-top:12px}nav .ink{top:12px;border-radius:18px}nav .rt+.alive{margin-top:auto;padding-bottom:4px}#gtb{display:none}
 /* the first screen */
-@media(min-width:900px){.s>.ans{top:var(--bt);min-height:calc(100dvh - var(--bt) - var(--g))}.mk.shr>.det{top:var(--bt);height:calc(100dvh - var(--bt) - var(--g))}.s.mk.oth>.ans{min-height:0}.s.mk.oth>.ans,.s.mk.shr>.ans{top:0}#hs{margin-top:0}
+@media(min-width:900px){.s>.ans{top:min(var(--bt),var(--at,var(--bt)));min-height:calc(100dvh - var(--bt) - var(--g))}.mk.shr>.det{top:var(--bt);height:calc(100dvh - var(--bt) - var(--g))}.s.mk.oth>.ans{min-height:0}.s.mk.oth>.ans,.s.mk.shr>.ans{top:0}#hs{margin-top:0}
 .s.home{grid-template-rows:minmax(max(400px,calc(100dvh - var(--bt) - 178px - 2*var(--g))),auto) auto}.s.home>.ans{position:relative;top:0;align-self:stretch;min-height:0}.tiles{grid-column:1/-1}.tile{height:178px}
 .bsr:hover{background:#333;color:#fff}}
 .home .big{font-size:clamp(50px,7.200vw,116px)}.home .hb{margin-bottom:22px}.home .doing{margin-top:auto;max-width:none}.home .rows{flex:none}.home .det{overflow:hidden}
@@ -40,3 +40,4 @@ nav{border-top:0;background:#000}nav button:is([data-tab=res],[data-tab=mine],[d
 @media(min-width:900px){nav{--nh:min(74px,calc((100dvh - 56px)/8))}nav>button{flex:none!important;height:var(--nh)!important}nav .ink{height:var(--nh)!important}.home .doing{max-width:42%}}
 @media(min-width:900px) and (max-height:700px){nav>button{gap:3px}nav button svg{width:22px;height:22px}}
 @media(max-width:374px){.mks{white-space:normal;line-height:1.25;font-size:14px}.mks .mkd{flex:none}}
+.tile b,.tile small{flex:none}.tl2t{flex:none}
