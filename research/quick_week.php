@@ -1,0 +1,14 @@
+<?php
+/* The quick ranges by weekday and hour (28 Dec 2026). php research/quick_week.php BTC_1h.json btc    ([time, close] of every hour, UTC)
+   Runs the server's own formula over every 4-hour slot since 2020 and counts how often the price ended inside. It should be 80 of 100 in every slot.
+   Slots that are wrong in the first half are given a width there, and the second half (from July 2023) must agree. */
+define('GOLD', 1); $R = dirname(__DIR__); foreach (['lib','feed','shares','news','brain','markets','learn','scout','desk','trade','vol'] as $f) require_once "$R/gold-$f.php";
+$H = json_decode(file_get_contents($argv[1]), true); $M = X_M['btc']; $n = count($H); $ix = []; foreach ($H as $i=>$x) $ix[$x[0]] = $i; $D = []; foreach ($H as $x) if ($x[0]%86400 === 0) $D[] = [$x[0], $x[1]]; $dv = []; $c = array_column($D, 1);
+for ($i = 220; $i < count($D); $i++) { $F = k_feats(array_slice($c, max(0, $i-399), 400), 365); $dv[$D[$i][0]] = $F['V']; }
+$o = []; $cut = strtotime('2023-07-01 UTC'); $from = strtotime('2020-01-01 UTC');
+foreach ($H as $i=>$x) { $t = $x[0]; if ($t%14400 || $t < $from || !isset($ix[$t+14400]) || $i < 420) continue; $V = $dv[intdiv($t, 86400)*86400] ?? null; if (!$V) continue; $sg = x_sigma($M, $V, array_slice($H, $i-168, 169), $t)*V_H4[(int)gmdate('w', $t+60)]; $r = log($H[$ix[$t+14400]][1]/$x[1])/$sg; $o[] = [(int)gmdate('w', $t), intdiv($t%86400, 14400), $t < $cut ? 0 : 1, $r, $V]; }
+$N = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']; $q = $M['q']; $in = fn($a, $w = 1)=>100*count(array_filter($a, fn($r)=>$r >= $q[0]*$w && $r <= $q[2]*$w))/max(1, count($a)); $G = []; foreach ($o as [$w, $b, $e, $r]) $G[$w][$b][$e][] = $r;
+$fit = function ($a) use ($in) { $z = 1; for ($w = .5; $w < 2.2; $w += .01) if ($in($a, $w) >= 80) return round($w, 2); return 2.2; }; $T = []; foreach ([0, 1] as $e) { $a = array_column(array_filter($o, fn($x)=>$x[2] === $e), 3); printf("%s: %d ranges, inside %.1f\n", $e ? 'since July 2023' : '2020 to June 2023', count($a), $in($a)); }
+echo "slot (UTC)   inside old | new, width needed old | new\n"; for ($w = 0; $w < 7; $w++) { for ($b = 0; $b < 6; $b++) { $a = $G[$w][$b]; $T[$w][$b] = $f = $fit($a[0]); printf("%s %02d: %.0f|%.0f %.2f|%.2f   ", $N[$w], $b*4, $in($a[0]), $in($a[1]), $f, $fit($a[1])); } echo "\n"; }
+$cost = fn($r, $w)=>($q[2]-$q[0])*$w+10*max(0, $q[0]*$w-$r)+10*max(0, $r-$q[2]*$w); $g = $h = $k = $u = $v = 0; foreach ($o as [$w, $b, $e, $r, $V]) if ($e) { $g += $cost($r, 1)*$V; $h += $cost($r, 1+.6*($T[$w][$b]-1))*$V; $k++; $u += $r >= $q[0] && $r <= $q[2]; $f = 1+.6*($T[$w][$b]-1); $v += $r >= $q[0]*$f && $r <= $q[2]*$f; }
+printf("since July 2023: with a width for each slot (6 of 10 of the way) the cost is %.2f%% lower, inside %.1f instead of %.1f\n", 100*(1-$h/$g), 100*$v/$k, 100*$u/$k); echo json_encode($T), "\n";

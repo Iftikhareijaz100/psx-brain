@@ -80,8 +80,8 @@ function b_drivers($dir, $now, $get) {
   foreach ($j['rates'] ?? [] as $d=>$r) if (count($r) === 6 && min($r) > 0) $U[$d] = round(50.14348112*pow(1/$r['EUR'],-.576)*pow($r['JPY'],.136)*pow(1/$r['GBP'],-.119)*pow($r['CAD'],.091)*pow($r['SEK'],.042)*pow($r['CHF'],.036), 2);
   $s = b_json($get, 'https://api.gold-api.com/price/XAG')['price'] ?? null; if (is_numeric($s) && $s > 5 && $s < 1000) $D['silver'] = round((float)$s,2);
   if (($D['fd'] ?? '') !== g_pk($now)) { $D['fd'] = g_pk($now); foreach (['fear'=>['finance-vix/main/data/vix-daily.csv',4,5,150],'oil'=>['oil-prices/main/data/brent-daily.csv',1,10,400]] as $k=>[$u,$i,$lo,$hi]) {   // open daily data: the fear index and Brent oil
-      $L = explode("\n", trim($get("https://raw.githubusercontent.com/datasets/$u"))); $o = []; foreach (array_slice($L, -30) as $l) { $c = explode(',', trim($l)); if (g_day($c[0]) && is_numeric($c[$i] ?? null) && $c[$i] > $lo && $c[$i] < $hi) $o[$c[0]] = round((float)$c[$i], 2); } if (count($o) > 15) $D[$k] = $o; } }
-  ksort($R); ksort($U); $D['real'] = array_slice($R, -45, null, true); $D['usd'] = array_slice($U, -45, null, true); g_save("$dir/drivers.json", $D); b_add('drivers'); b_say('drivers', 'Read the US real interest rate and the strength of the dollar'); return '';
+      $L = explode("\n", trim($get("https://raw.githubusercontent.com/datasets/$u"))); $o = []; foreach (array_slice($L, -90) as $l) { $c = explode(',', trim($l)); if (g_day($c[0]) && is_numeric($c[$i] ?? null) && $c[$i] > $lo && $c[$i] < $hi) $o[$c[0]] = round((float)$c[$i], 2); } if (count($o) > 15) $D[$k] = $o; } }
+  ksort($R); ksort($U); $D['real'] = array_slice($R, -90, null, true); $D['usd'] = array_slice($U, -90, null, true); g_save("$dir/drivers.json", $D); b_add('drivers'); b_say('drivers', 'Read the US real interest rate and the strength of the dollar'); return '';
 }
 
 /* ---------- official decisions ---------- */
@@ -115,8 +115,8 @@ function b_targets($dir, $S, $P, $now) {
 }
 
 /* ---------- safety ---------- */
-const B_NOT = ['rank','scan','hr','cot','names','history','reach','model','boot','chart-long','candle-long','swing-news','swing-mark','flow','scores','team-ask'];      // read again from outside or part of the program, so not copied
-const B_REC = ['calls','record','score','xcalls','xrecord','xt','xtrades','autopsy','practice','learn','lessons','fund','views','judged','week','scout','local','chart-log','candle-log','swing','swing-set','team','scorelog','crowd','co','wild','newslog','risklog','mine','targets','alerts','closes'];      // what can never be read again from outside
+const B_NOT = ['rank','scan','hr','cot','names','history','reach','model','boot','chart-long','candle-long','swing-news','swing-mark','flow','scores','team-ask','past','links'];      // read again from outside or part of the program, so not copied
+const B_REC = ['calls','record','score','xcalls','xrecord','xt','xtrades','autopsy','practice','learn','lessons','fund','views','judged','week','scout','local','chart-log','candle-log','swing','swing-set','team','scorelog','crowd','co','wild','newslog','risklog','keep','mine','targets','alerts','closes'];      // what can never be read again from outside
 function b_ok($f) { return is_file($f) && filesize($f) > 1 && is_array(json_decode((string)file_get_contents($f), true)); }
 function b_backup($dir, $now) {                                  // once a day a copy of everything; kept for 7 days, and the first of each month for a year
   $d = g_pk($now); $to = "$dir/backup/$d"; @mkdir("$dir/backup", 0700); $n = $bad = 0;

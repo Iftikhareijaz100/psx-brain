@@ -3,7 +3,7 @@ const T3={d:'Next trading day',w:'In a week',m:'In a month'},MOD={GOLD:'gold',SI
 const near=()=>all().map(s=>[s,gap(s)]).filter(x=>x[1]!=null&&!shut_(x[0])&&(x[0]==='GOLD'||oldDays(x[0])<=5)).sort((a,b)=>a[1]-b[1]);
 
 /* ---------- home ---------- */
-const mkS=()=>(mk==='GOLD'?bestS('GOLD')+boardS()+planS()+waitT()+offS('y'):mk==='SILVER'?bestS('SILVER')+offS('k'):mk==='BTC'?bestS(coin)+boardS()+flS('k')+swNw():mk==='PSX'?mapS()+scS()+picksS()+riskS()+patS()+coS()+oddS()+marketS():mk==='MORE'?ecoS():'')+foot();
+const mkS=()=>(mk==='GOLD'?bestS('GOLD')+boardS()+planS()+waitT()+pastS()+offS('y'):mk==='SILVER'?bestS('SILVER')+offS('k'):mk==='BTC'?bestS(coin)+boardS()+flS('k')+swNw():mk==='PSX'?mapS()+scS()+picksS()+riskS()+patS()+coS()+oddS()+marketS():mk==='MORE'?ecoS():'')+foot();
 const mkd=s=>{const m=mst(s);return m.none?'':`<i class="mkd${m.o?' on':''}" title="${m.o?'Open now':'Closed now'}"></i>`},bellT=()=>sub||devs()?'Your phone rings when that changes.':'Turn on notifications to hear when that changes.';
 const mksH=()=>{const g=mst('GOLD'),p=mst('PSX');if(g.none)return'';return`<p class="mks"><i class="mkd${g.o||p.o?' on':''}"></i>${g.o&&p.o?'Gold and PSX are open now':g.o?`Gold is open. PSX opens ${when(p.at)}`:p.o?`PSX is open. Gold opens ${when(g.at)}`:g.why==='break'?`Gold trades again at ${clock(g.at)}`:`Closed. Gold opens ${when(g.at)}`}</p>`};
 /* the brain is drawn only where no word and no button stands: every free box beside, over and under them is tried, and the biggest brain wins */

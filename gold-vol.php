@@ -27,7 +27,10 @@ function v_wd($m, $day) { return isset($m['wd']) ? $m['wd'][(int)gmdate('w', str
 function v_fit($mod, $k, $bars, $hl, $due) {                      // [size of a day for this prediction, what to multiply the width with], or null: then the old size stays
   $m = V_M[$mod][$k] ?? null; if (!$m || count($bars) < 205) return null; $v = v_size2($m, array_values($bars), $hl); $v = sqrt(end($v)); return $v > 1e-6 && is_finite($v) ? [$v*v_wd($m, $due), $m['x']] : null;
 }
-function v_h4($s, $t) { return $s === 'GOLD' ? 1.0 : V_H4[(int)gmdate('w', $t+60)]; }
+/* the quick ranges by weekday and hour (28 Dec, research/quick_week.php, Bitcoin and Ethereum by the hour 2020-26): in some hours they were right only 56 to 68 of 100 times instead of 80, in both halves and for both coins:
+   late Sunday and early Monday (world time), when the week starts, and every working day when the US market opens. They get so much more width there. Tested with half of the years: the other half went from 77 to 80 of 100. */
+const V_HR = ['0-5'=>1.5,'1-0'=>1.45,'1-3'=>1.2,'2-3'=>1.4,'3-3'=>1.4,'4-3'=>1.45,'5-3'=>1.45,'2-4'=>1.25,'3-4'=>1.25,'4-4'=>1.2];
+function v_h4($s, $t, $ev = '') { return $s === 'GOLD' ? 1.0 : V_H4[(int)gmdate('w', $t+60)]*($ev ? 1.0 : (V_HR[gmdate('w', $t+60).'-'.intdiv((int)gmdate('G', $t+60), 4)] ?? 1.0)); }      // a planned US report has its own width
 
 /* ---------- the simple guess every prediction must beat ---------- */
 function v_simple($closes, $p0, $days, $ann) {
