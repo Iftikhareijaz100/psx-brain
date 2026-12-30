@@ -32,7 +32,7 @@ function y_check($x, $now) {
 /* which companies the study should read next: what the owner has, then the followed ones, then the valued ones, then the strongest */
 function y_next($dir, $now) {
   $C = g_load("$dir/co.json"); $h = g_load("$dir/halal.json")['ok'] ?? []; $nm = g_load("$dir/names.json"); $b = g_load("$dir/brain.json"); $R = g_load("$dir/rank.json")['s'] ?? []; $id = g_load("$dir/ideas.json"); $day = g_pk($now); $L = [];
-  foreach (g_load("$dir/mine.json") as $s=>$m) if (empty($m['sold'])) $L[] = $s; foreach ($b['brain']['companies'] ?? [] as $c) $L[] = $c['s']; foreach ($id as $s=>$i) if (!isset($i['skip'])) $L[] = $s; foreach (array_keys(g_load("$dir/view.json")['picks'] ?? []) as $s) $L[] = $s;
+  foreach (g_load("$dir/mine.json") as $s=>$m) if (empty($m['sold'])) $L[] = $s; if (function_exists('ps_want')) foreach (ps_want($dir) as $s=>$g) if ($g < 3) $L[] = (string)$s; foreach ($b['brain']['companies'] ?? [] as $c) $L[] = $c['s']; foreach ($id as $s=>$i) if (!isset($i['skip'])) $L[] = $s; foreach (array_keys(g_load("$dir/view.json")['picks'] ?? []) as $s) $L[] = $s;
   $z = array_filter($R, fn($r)=>($r['cr'] ?? 0) >= 1 && ($r['rank'] ?? 0)); uasort($z, fn($a,$b)=>$a['rank'] <=> $b['rank']); $L = array_merge($L, array_slice(array_keys($z), 0, 40), array_keys($id)); $N = [];
   foreach (g_load("$dir/news.json")['items'] ?? [] as $i) if (($i['ev'] ?? '') === 'Results') foreach ($i['s'] as $s) $N[$s] = max($N[$s] ?? 0, $i['at']); $o = [];
   foreach ($L as $s) { $s = (string)$s; if (isset($o[$s]) || in_array($s, ['GOLD','SILVER','BTC','ETH'], true) || ($b['data']['val'][$s]['kind'] ?? '') === 'fund' || (y_bank($s) && preg_match('/fund|etf|modaraba|reit|index/i', $nm[$s][0] ?? '')) || ($h && !in_array($s, $h, true))) continue;

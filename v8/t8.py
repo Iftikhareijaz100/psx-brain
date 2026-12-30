@@ -55,7 +55,7 @@ try:
     g.click('nav [data-tab=mine]');g.wait_for_timeout(700);ok('value','986,' in t('.big'));g.click('[data-sh=own]');g.select_option('dialog select','GOLD');g.fill('dialog [name=p]','400,000');g.fill('dialog [name=q]','2');g.click('dialog .btn');g.wait_for_timeout(1200);ok('averaged',rd('mine.json')['GOLD']['p']==380500 and rd('mine.json')['GOLD']['q']==4)
     g.click('[data-sh=own]');g.select_option('dialog select','SILVER');g.fill('dialog [name=p]','4300');g.fill('dialog [name=q]','10');g.click('dialog .btn');g.wait_for_timeout(1200);ok('silver saved','Silver, 10 tola' in t('.det'))
     g.click('[data-sh=target]');g.select_option('dialog select','BTC');g.fill('dialog [name=p]','30000');g.click('dialog .btn');g.wait_for_timeout(1200);T=rd('targets.json');ok('crypto alert',any(x['s']=='BTC' and x['dir']=='below' for x in T.values()));g.click('[data-untar] >> nth=0');g.wait_for_timeout(1200);ok('alert removed',len(rd('targets.json'))==len(T)-1)
-    g.click('[data-sold=FFC]');ok('asks again','Tap again' in t('.det'));g.click('[data-sold=FFC]');g.wait_for_timeout(1200);ok('sold','sold' in rd('mine.json')['FFC'])
+    g.click('[data-sh="sold:FFC"]');g.wait_for_timeout(300);ok('asks for the price','index fund' in t('dialog'));g.click('dialog form button');g.wait_for_timeout(1200);ok('sold','sold' in rd('mine.json')['FFC'])
     g.click('nav [data-tab=more]');g.wait_for_timeout(700)
     for k in('bell','alerts','key','dealer','split','zakat','news','log','how','limits','words','src','week','next','phone'):
         g.click(f'#view .tl2 [data-sh={k}]');g.wait_for_timeout(450);x=t('dialog');ok('sheet '+k,len(x)>60 and 'NaN' not in x and 'undefined' not in x)

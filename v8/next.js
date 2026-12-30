@@ -5,6 +5,7 @@ const NXG={home:[['Today',['Plan','Ideas','New','Team','Shares','Chances']],['Th
 'mk/SILVER':[['Best prices',['Best price']],['Official rates',['Rates']]],
 'mk/BTC':[['All coins',['All coins']],['Best prices',['Best price']],['Money flow',['Money flow']],['Candles',['Time lengths']],['News',['Coin news']]],
 'mk/PSX':[['Map',['Map']],['Big moves',['Big moves']],['Scores',['Scores']],['Trends',['Trends']],['Danger',['Danger']],['Companies',['Companies']],['Signs',['Shapes','Unusual']],['Whole market',['Market','Groups']]],
+stk:[['Plan',['Plan']],['Hidden chances',['Hidden']],['Groups',['Groups']],['News',['News']],['My list',['My list']],['First trade',['First trade']],['Record',['Record']]],
 tr:[['Ideas',['Ideas']],['Closest',['Closest']],['Plans',['Coin trades','Plan']],['Practice',['Practice','Finished','Futures']],['Lessons',['Idea record','Lessons']]],
 team:[['The talk',['The talk']],['Brains',['Brains']],['Scores',['Scores']],['Money flow',['Money flow','Links']],['Test my idea',['Test my idea','Crash test']],['Keeper',['Keeper']]],
 res:[['Does it work?',['Score']],['Learning',['Learning']],['Test accounts',['Accounts','Since 2005']],['Big calls',['Big calls']]]};

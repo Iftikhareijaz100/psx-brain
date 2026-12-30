@@ -13,9 +13,10 @@ import shutil,subprocess,tempfile
 TJ=open(R+'team.js').read().replace('__TEAMCSS__',open(R+'team.css').read().replace('\n',''))
 PJ=open(R+'past.js').read().replace('__PASTCSS__',open(R+'past.css').read().replace('\n',''))+open(R+'board.js').read().replace('__BOARDCSS__',open(R+'board.css').read().replace('\n',''))      # the past, the links, the crash test, the keeper
 GJ=open(R+'big.js').read().replace('__BIGCSS__',open(R+'big.css').read().replace('\n',''))      # the plan of each market and the odds of big moves
+ZJ=open(R+'stocks.js').read().replace('__STOCKSCSS__',open(R+'stocks.css').read().replace('\n',''))      # the page only for the Pakistan Stock Exchange
 NJ=open(R+'next.js').read().replace('__NEXTCSS__',open(R+'next.css').read().replace('\n',''))
 if shutil.which('node'):
-    with tempfile.NamedTemporaryFile('w',suffix='.js',delete=False) as t:t.write(js+open(R+'candle.js').read()+open(R+'swing.js').read()+open(R+'ui.js').read()+TJ+PJ+GJ+NJ)
+    with tempfile.NamedTemporaryFile('w',suffix='.js',delete=False) as t:t.write(js+open(R+'candle.js').read()+open(R+'swing.js').read()+open(R+'ui.js').read()+TJ+PJ+GJ+ZJ+NJ)
     c=subprocess.run(['node','--check',t.name],capture_output=True,text=True)
     if c.returncode:raise SystemExit('The page script has a fault, nothing was written:\n'+c.stderr[-300:])
 L=h.split('\n');P=[];c='';lim=47000
@@ -37,6 +38,7 @@ open(R+'app8.html','w').write(open(R+'candle.js').read()+open(R+'swing.js').read
 open(R+'app10.html','w').write(NJ)      # the frame of every page, read after app9
 open(R+'app9.html','w').write(TJ)      # the AI team, read after app8
 open(R+'app12.html','w').write(GJ)      # read after app11
+open(R+'app13.html','w').write(ZJ)      # read after app12
 open(R+'app11.html','w').write(PJ)      # read after app9, before app10
-print(len(h.encode()),[len(p.encode()) for p in P],'candles',os.path.getsize(R+'app8.html'),'team',len(TJ.encode()),'past',len(PJ.encode()),'big',len(GJ.encode()),'frame',len(NJ.encode()))
+print(len(h.encode()),[len(p.encode()) for p in P],'candles',os.path.getsize(R+'app8.html'),'team',len(TJ.encode()),'past',len(PJ.encode()),'big',len(GJ.encode()),'stocks',len(ZJ.encode()),'frame',len(NJ.encode()))
 assert len(P)==7 and P[5].startswith('let TD=')

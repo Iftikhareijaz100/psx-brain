@@ -57,7 +57,7 @@ function g_post($url, $head) {
 }
 function g_due($dir, $now) {                                    // what the phone has not been told yet: opportunities, big moves, big news. Routine notes never ring
   $N = g_load("$dir/notify.json"); $told = $N['told'] ?? []; $o = []; $d = g_pk($now); $news = ($N['nd'] ?? '') === $d ? $N['nn'] : 0;
-  foreach (g_load("$dir/alerts.json") as $a) { if (!in_array($a['kind'], ['action','big','news'], true) || strtotime($a['at']) < $now-129600 || in_array($a['id'], $told, true)) continue;
+  foreach (g_load("$dir/alerts.json") as $a) { if (!in_array($a['kind'], ['action','big','news','report'], true) || strtotime($a['at']) < $now-($a['kind'] === 'report' ? 14400 : 129600) || in_array($a['id'], $told, true)) continue;
     if ($a['kind'] === 'news' && ++$news > 2) continue; $o[] = $a['id']; }
   return $o;
 }
@@ -170,7 +170,7 @@ function g_shares($dir, $now) {                                  // tells once w
 function g_inputs($dir, $now, $S) {
   $mine = g_load("$dir/mine.json"); $x = ['at'=>g_iso($now),'gold'=>['usd'=>$S['last']['p'] ?? null,'at'=>isset($S['last']['t']) ? g_iso($S['last']['t']) : null],'fx'=>$S['fx'] ?? null,'sick'=>!empty($S['sick']),
     'mine'=>(object)array_map(fn($m)=>['p'=>$m['p'],'d'=>$m['d']], array_filter($mine, fn($m)=>empty($m['sold']))),'sold'=>array_keys(array_filter($mine, fn($m)=>!empty($m['sold']))),'typed'=>(object)g_load("$dir/prices.json"),'next'=>[],'intake'=>g_load("$dir/intake.json")];
-  $scan = g_load("$dir/scan.json"); $done = g_load("$dir/ideas.json"); $h = g_load("$dir/halal.json"); $K = g_load("$dir/rank.json")['s'] ?? []; uksort($scan, fn($a,$b)=>[$K[$a]['rank'] ?? 9999, -$scan[$a]['cr']] <=> [$K[$b]['rank'] ?? 9999, -$scan[$b]['cr']]); $L = [];   // the strongest first
+  $scan = g_load("$dir/scan.json"); $done = g_load("$dir/ideas.json"); $h = g_load("$dir/halal.json"); $K = g_load("$dir/rank.json")['s'] ?? []; $wn = function_exists('ps_want') ? ps_want($dir) : []; uksort($scan, fn($a,$b)=>[$wn[$a] ?? 9, $K[$a]['rank'] ?? 9999, -$scan[$a]['cr']] <=> [$wn[$b] ?? 9, $K[$b]['rank'] ?? 9999, -$scan[$b]['cr']]); $L = [];   // the owner's list, then the first in line, then the strongest
   $open = fn($s)=>(!$h || in_array($s, $h['ok'], true)) && (!isset($done[$s]) || $now - strtotime($done[$s]['at']) > 75*86400);
   foreach ($scan as $s=>$q) if (!$q['falling'] && $q['cr'] >= 1 && $open($s) && (!function_exists('j_ok') || j_ok($dir, $s))) $L[] = ['s'=>$s] + $q;
   if (defined('LOOK')) foreach (LOOK as [$s,$n]) if (!isset($scan[$s]) && $open($s)) $L[] = ['s'=>$s,'n'=>$n];   // without prices: value it first, compare later
