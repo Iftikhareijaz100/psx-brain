@@ -1,9 +1,15 @@
 <?php
 /* Daily prices of all halal shares from EODHD, only when the owner has entered a key.
    Free plan: 20 requests a day (19 are used) and 500 welcome requests, which pay for one full scan of every halal share.
+   Every trading day: the shares the owner has, then DAILY. The other halal shares share the rest, the one that waited longest first. On days without trading all 19 go to them.
    Paid plan: the whole exchange every evening. */
 if (!defined('GOLD')) { http_response_code(404); exit; }
+/* the 13 the evening study values. Their real closing prices are in history.json, so they prove that the source is right */
 const OWN = ['FFC','MEBL','GHNI','ILP','MARI','EFERT','FABL','HUBC','MTL','FCCL','SYS','PAEL','MZNPETF'];
+/* the owner's list of 30 Dec: a new price every trading day */
+const DAILY = ['FFC','EFERT','MEBL','OGDC','PPL','MARI','HUBC','LUCK','FCCL','SYS','ENGROH','PSO','ATRL','SAZEW','MZNPETF'];
+/* how fast the wait counts: hardly traded shares slower, shares close to their buy price or on the owner's list faster. All 1 means strictly the oldest first */
+const F_WAIT = ['quiet'=>1/6, 'busy'=>1, 'fast'=>3];
 const LOOK = [['CNERGY','Cnergyico PK Limited'],['PPL','Pakistan Petroleum Limited'],['OGDC','Oil & Gas Development Co. Ltd'],['MLCF','Maple Leaf Cement Factory'],['DGKC','D.G. Khan Cement Co. Ltd'],['ATRL','Attock Refinery Ltd'],['PSO','Pakistan State Oil Co. Ltd'],['LUCK','Lucky Cement Ltd'],['ENGROH','Engro Holdings Limited'],['GAL','Ghandhara Automobiles Ltd'],['THCCL','Thatta Cement Company'],['SAZEW','Sazgar Engineering Works'],['NML','Nishat Mills Ltd'],['SSGC','Sui Southern Gas Co. Ltd'],['PIBTL','Pakistan International Bulk Terminal Ltd'],['SNGP','Sui Northern Gas Pipelines Ltd'],['SEARL','Searle Company Ltd'],['NCPL','Nishat Chunian Power Ltd'],['LOTCHEM','Lotte Chemical Pakistan Ltd'],['FATIMA','Fatima Fertilizer Co. Ltd'],['JVDC','Javedan Corporation Ltd'],['HCAR','Honda Atlas Cars'],['CPHL','Citi Pharma Limited'],['CHCC','Cherat Cement Co. Ltd'],['GLAXO','GlaxoSmithKline Pakistan'],['AGP','AGP Limited'],['TPLRF1','TPL REIT Fund 1'],['FFL','Fauji Foods Ltd'],['PIOC','Pioneer Cement Ltd'],['POWER','Power Cement Ltd'],['ISL','International Steels Ltd'],['TGL','Tariq Glass Industries Ltd'],['APL','Attock Petroleum Ltd'],['SRVI','Service Industries Ltd']];
 
 function f_get($s, $key, $from) {
